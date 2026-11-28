@@ -13,6 +13,7 @@ import {
   Checkmark16Regular,
 } from '@fluentui/react-icons';
 import { useTheme } from '../../context/ThemeContext';
+import { MOTION_CURVE } from '../../theme/motion';
 
 /**
  * Defines the Fluent UI styles for the ThemeToggle dropdown.
@@ -38,7 +39,7 @@ const useStyles = makeStyles({
     fontWeight: 500,
     fontFamily:
       "'Segoe UI Variable Text', 'Segoe UI Variable Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, color, box-shadow, transform',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     ':active': {
@@ -120,6 +121,37 @@ const useStyles = makeStyles({
     zIndex: 200,
     color: tokens.colorNeutralForeground1,
     boxSizing: 'border-box',
+    transformOrigin: 'top right',
+  },
+  menuFlyoutEnter: {
+    animationDuration: '150ms',
+    animationTimingFunction: MOTION_CURVE.decelerate,
+    animationName: {
+      from: {
+        opacity: 0,
+        transform: 'translateY(-6px) scale(0.96)',
+      },
+      to: {
+        opacity: 1,
+        transform: 'translateY(0) scale(1)',
+      },
+    },
+  },
+  menuFlyoutExit: {
+    pointerEvents: 'none',
+    animationDuration: '120ms',
+    animationTimingFunction: MOTION_CURVE.accelerate,
+    animationFillMode: 'forwards',
+    animationName: {
+      from: {
+        opacity: 1,
+        transform: 'translateY(0) scale(1)',
+      },
+      to: {
+        opacity: 0,
+        transform: 'translateY(-4px) scale(0.97)',
+      },
+    },
   },
   menuHeader: {
     ...shorthands.padding(tokens.spacingVerticalXXS, tokens.spacingHorizontalS),
@@ -148,7 +180,7 @@ const useStyles = makeStyles({
     backgroundColor: 'transparent',
     color: tokens.colorNeutralForeground2,
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, color',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     userSelect: 'none',
@@ -246,7 +278,25 @@ export default function ThemeToggle({
           window.matchMedia?.('(prefers-color-scheme: dark)').matches));
 
   const [isOpen, setIsOpen] = useState(false);
+  const [menuRendered, setMenuRendered] = useState(false);
+  const [prevIsOpen, setPrevIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
+
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setMenuRendered(true);
+    }
+  }
+
+  useEffect(() => {
+    if (!isOpen && menuRendered) {
+      const timer = setTimeout(() => {
+        setMenuRendered(false);
+      }, 200);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen, menuRendered]);
 
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
@@ -386,12 +436,20 @@ export default function ThemeToggle({
       </button>
 
       {/* Flyout Popover Menu */}
-      {isOpen && (
+      {menuRendered && (
         <div
           id={menuId}
           role="menu"
           aria-label="Appearance options"
-          className={styles.menuFlyout}
+          className={mergeClasses(
+            styles.menuFlyout,
+            isOpen ? styles.menuFlyoutEnter : styles.menuFlyoutExit
+          )}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget && !isOpen) {
+              setMenuRendered(false);
+            }
+          }}
         >
           <div className={styles.menuHeader}>Theme Preference</div>
 

@@ -25,6 +25,7 @@ import {
 import SEO from '../common/SEO';
 import Badge from '../common/Badge';
 import Footer from '../Layout/Footer';
+import { version as appVersion } from '../../../package.json';
 
 const useStyles = makeStyles({
   page: {
@@ -44,13 +45,6 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     gap: tokens.spacingVerticalXXL,
     boxSizing: 'border-box',
-    animationName: {
-      from: { opacity: 0, transform: 'translateY(6px)' },
-      to: { opacity: 1, transform: 'translateY(0)' },
-    },
-    animationDuration: 'var(--duration-normal)',
-    animationTimingFunction: 'var(--curve-easy-ease)',
-    animationFillMode: 'forwards',
     '@media (max-width: 768px)': {
       ...shorthands.padding(tokens.spacingVerticalL, tokens.spacingHorizontalL),
       gap: tokens.spacingVerticalXL,
@@ -542,7 +536,7 @@ export default function PrivacyPolicy({ onOpenDataModal }) {
             </span>
             <span>&bull;</span>
             <span>
-              <strong>Application:</strong> atozazure-mscertification-tool v1.22.0
+              <strong>Application:</strong> atozazure-mscertification-tool v{appVersion}
             </span>
           </div>
         </header>

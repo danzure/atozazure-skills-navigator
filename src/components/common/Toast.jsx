@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   makeStyles,
   shorthands,
@@ -12,6 +11,7 @@ import {
   DismissCircle20Regular,
   Dismiss16Regular,
 } from '@fluentui/react-icons';
+import { MOTION_CURVE } from '../../theme/motion';
 
 const useStyles = makeStyles({
   toast: {
@@ -27,13 +27,39 @@ const useStyles = makeStyles({
     minWidth: '280px',
     maxWidth: '420px',
     boxSizing: 'border-box',
-    transitionProperty: 'all',
+    transitionProperty: 'transform, opacity',
     transitionDuration: tokens.durationNormal,
     transitionTimingFunction: tokens.curveEasyEase,
   },
-  toastClosing: {
-    transform: 'translateX(100%)',
-    opacity: 0,
+  toastEnter: {
+    animationDuration: '220ms',
+    animationTimingFunction: MOTION_CURVE.decelerate,
+    animationName: {
+      from: {
+        opacity: 0,
+        transform: 'translateX(24px) scale(0.96)',
+      },
+      to: {
+        opacity: 1,
+        transform: 'translateX(0) scale(1)',
+      },
+    },
+  },
+  toastExit: {
+    pointerEvents: 'none',
+    animationDuration: '200ms',
+    animationTimingFunction: MOTION_CURVE.accelerate,
+    animationFillMode: 'forwards',
+    animationName: {
+      from: {
+        opacity: 1,
+        transform: 'translateX(0) scale(1)',
+      },
+      to: {
+        opacity: 0,
+        transform: 'translateX(32px) scale(0.96)',
+      },
+    },
   },
   iconSuccess: {
     color: tokens.colorPaletteGreenForeground1,
@@ -89,7 +115,7 @@ const useStyles = makeStyles({
     ...shorthands.padding(0),
     ...shorthands.borderRadius(tokens.borderRadiusSmall),
     flexShrink: 0,
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, color',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     ':hover': {
@@ -113,13 +139,11 @@ const useStyles = makeStyles({
  * @param {Function} props.action.onClick - Action click callback
  * @param {Function} props.onClose - Dismiss callback
  */
-export default function Toast({ message, type = 'success', action, onClose }) {
+export default function Toast({ message, type = 'success', action, isClosing = false, onClose }) {
   const styles = useStyles();
-  const [isClosing, setIsClosing] = useState(false);
 
   const handleClose = () => {
-    setIsClosing(true);
-    setTimeout(onClose, 250);
+    onClose?.();
   };
 
   const handleAction = () => {
@@ -147,7 +171,7 @@ export default function Toast({ message, type = 'success', action, onClose }) {
     <div
       className={mergeClasses(
         styles.toast,
-        isClosing && styles.toastClosing
+        isClosing ? styles.toastExit : styles.toastEnter
       )}
       role="alert"
     >

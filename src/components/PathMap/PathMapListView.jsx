@@ -42,7 +42,7 @@ const useClasses = makeStyles({
       fontSize: tokens.fontSizeBase300,
       fontWeight: tokens.fontWeightSemibold,
       cursor: 'pointer',
-      transitionProperty: 'all',
+      transitionProperty: 'background-color, border-color, color',
       transitionDuration: 'var(--duration-fast)',
       transitionTimingFunction: 'var(--curve-easy-ease)',
       ':hover': {
@@ -92,7 +92,7 @@ const useClasses = makeStyles({
     cursor: 'pointer',
     touchAction: 'manipulation',
     boxShadow: tokens.shadow2,
-    transitionProperty: 'all',
+    transitionProperty: 'transform, box-shadow, border-color, background-color',
     transitionDuration: 'var(--duration-fast)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     ':hover': {
@@ -172,7 +172,7 @@ const useClasses = makeStyles({
     cursor: 'pointer',
     touchAction: 'manipulation',
     flexShrink: 0,
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, color',
     transitionDuration: 'var(--duration-fast)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     ':hover': {
@@ -231,7 +231,7 @@ const useClasses = makeStyles({
     fontWeight: tokens.fontWeightSemibold,
     cursor: 'pointer',
     touchAction: 'manipulation',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, color, box-shadow, transform',
     transitionDuration: 'var(--duration-fast)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     ':active': {

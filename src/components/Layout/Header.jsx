@@ -290,7 +290,7 @@ const useStyles = makeStyles({
     fontSize: '14px',
     fontWeight: 500,
     boxSizing: 'border-box',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, color, transform',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     ':active': {

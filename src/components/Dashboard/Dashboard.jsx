@@ -28,6 +28,7 @@ import {
 import { APPLIED_SKILL_STATUS, getAllAppliedSkills } from '../../data/appliedSkills';
 import { useProgressContext } from '../../context/ProgressContext';
 import { useToast } from '../../context/ToastContext';
+import { MOTION_DURATION, MOTION_CURVE, getScrollBehavior } from '../../theme/motion';
 import { formatDate, getBadgeUrl } from '../../utils/helpers';
 import Badge from '../common/Badge';
 import SEO from '../common/SEO';
@@ -62,6 +63,11 @@ const useStyles = makeStyles({
     clip: 'rect(0, 0, 0, 0)',
     whiteSpace: 'nowrap',
     ...shorthands.borderWidth(0),
+  },
+  heroGroup: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 0,
   },
   hero: {
     display: 'flex',
@@ -111,7 +117,7 @@ const useStyles = makeStyles({
     ...shorthands.borderRadius(tokens.borderRadiusMedium),
     textDecorationLine: 'none',
     boxShadow: tokens.shadow2,
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, box-shadow',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     ':hover': {
@@ -185,7 +191,7 @@ const useStyles = makeStyles({
   },
   statMiniClickable: {
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     ':hover': {
@@ -271,7 +277,7 @@ const useStyles = makeStyles({
     ...shorthands.border(tokens.strokeWidthThin, 'solid', tokens.colorNeutralStroke2),
     ...shorthands.borderRadius(tokens.borderRadiusMedium),
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     ':hover': {
@@ -355,10 +361,34 @@ const useStyles = makeStyles({
     transitionTimingFunction: tokens.curveEasyEase,
     position: 'relative',
     overflow: 'hidden',
+    animationDuration: '220ms',
+    animationTimingFunction: MOTION_CURVE.decelerate,
+    animationFillMode: 'backwards',
+    animationName: {
+      from: {
+        opacity: 0,
+        transform: 'translateY(8px)',
+      },
+      to: {
+        opacity: 1,
+        transform: 'translateY(0)',
+      },
+    },
     ':hover': {
       boxShadow: tokens.shadow8,
       transform: 'translateY(-3px)',
       ...shorthands.borderColor('color-mix(in srgb, var(--card-accent, var(--colorBrandStroke1)) 40%, var(--colorNeutralStroke1))'),
+    },
+    '&:hover .path-card-accent': {
+      height: '5px',
+      opacity: 1,
+    },
+    '&:hover .path-card-icon': {
+      transform: 'scale(1.06)',
+      ...shorthands.borderColor('color-mix(in srgb, var(--card-accent, var(--colorBrandStroke1)) 45%, transparent)'),
+    },
+    '&:hover .path-card-chevron': {
+      transform: 'translateX(4px)',
     },
     ':active': {
       transform: 'scale(0.99)',
@@ -423,7 +453,7 @@ const useStyles = makeStyles({
     lineHeight: tokens.lineHeightBase200,
     fontWeight: tokens.fontWeightSemibold,
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     ':hover': {
@@ -450,7 +480,7 @@ const useStyles = makeStyles({
     lineHeight: tokens.lineHeightBase200,
     fontWeight: tokens.fontWeightSemibold,
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     ':hover': {
@@ -631,7 +661,7 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase100,
     fontWeight: tokens.fontWeightSemibold,
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     ':hover': {
@@ -659,7 +689,7 @@ const useStyles = makeStyles({
     backgroundColor: 'transparent',
     color: tokens.colorNeutralForeground3,
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     ':hover': {
@@ -668,7 +698,26 @@ const useStyles = makeStyles({
       ...shorthands.borderColor(tokens.colorPaletteRedBorder1),
     },
   },
+  earnedCollapse: {
+    display: 'grid',
+    gridTemplateRows: '0fr',
+    opacity: 0,
+    transitionProperty: 'grid-template-rows, opacity',
+    transitionDuration: MOTION_DURATION.gentle,
+    transitionTimingFunction: MOTION_CURVE.standard,
+    pointerEvents: 'none',
+  },
+  earnedCollapseOpen: {
+    gridTemplateRows: '1fr',
+    opacity: 1,
+    pointerEvents: 'auto',
+  },
+  earnedCollapseInner: {
+    overflow: 'hidden',
+    minHeight: 0,
+  },
   earnedPanel: {
+    marginTop: tokens.spacingVerticalXL,
     backgroundColor: tokens.colorNeutralBackground1,
     ...shorthands.border(tokens.strokeWidthThin, 'solid', tokens.colorNeutralStroke1),
     ...shorthands.borderRadius(tokens.borderRadiusLarge),
@@ -914,7 +963,7 @@ export default function Dashboard() {
     [ignoredPaths]
   );
 
-  const renderPathCard = (path, isIgnored) => {
+  const renderPathCard = (path, isIgnored, index = 0) => {
     const prog = getPathProgress(path.id);
     const Icon = Icons[path.icon] || Icons.Circle;
     const branches = path.branches || [];
@@ -927,14 +976,24 @@ export default function Dashboard() {
           isIgnored && styles.pathCardIgnored
         )}
         onClick={() => navigate(`/path/${path.id}`)}
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${path.shortName} certification roadmap`}
+        onKeyDown={(e) => {
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            navigate(`/path/${path.id}`);
+          }
+        }}
         id={`dashboard-path-${path.id}`}
         style={{
           '--card-accent': path.color,
           '--card-glow': path.glowColor || 'var(--colorBrandBackground2)',
+          animationDelay: `${Math.min(index, 7) * 30}ms`,
         }}
       >
         {/* Top Accent Strip */}
-        <div className={styles.pathCardAccentBar} />
+        <div className={mergeClasses(styles.pathCardAccentBar, 'path-card-accent')} />
 
         {/* Card Header Meta Row */}
         <div className={styles.pathCardMetaRow}>
@@ -985,7 +1044,7 @@ export default function Dashboard() {
 
         {/* Card Identity: Branded Icon + Title + Subtitle */}
         <div className={styles.pathIdentityRow}>
-          <div className={styles.pathIconContainer}>
+          <div className={mergeClasses(styles.pathIconContainer, 'path-card-icon')}>
             <Icon size={24} />
           </div>
           <div className={styles.pathTitleGroup}>
@@ -1044,7 +1103,7 @@ export default function Dashboard() {
               <span className={styles.pathExploreLabel}>
                 {path.id === 'retired-exams' ? 'View Archived Exams' : 'Explore Metro Roadmap'}
               </span>
-              <ChevronRight16Regular className={styles.pathExploreChevron} />
+              <ChevronRight16Regular className={mergeClasses(styles.pathExploreChevron, 'path-card-chevron')} />
             </div>
           )}
         </div>
@@ -1061,7 +1120,8 @@ export default function Dashboard() {
         canonical="https://skills.atozazure.com/"
       />
 
-      {/* Hero Overview Panel */}
+      {/* Hero Overview Panel & Collapsible Earned Shelf */}
+      <div className={styles.heroGroup}>
       <div className={styles.hero}>
         <div className={styles.heroMain}>
           <h1 className={styles.title}>
@@ -1130,7 +1190,7 @@ export default function Dashboard() {
               onClick={() =>
                 document
                   .getElementById('my-tracked-learning')
-                  ?.scrollIntoView({ behavior: 'smooth' })
+                  ?.scrollIntoView({ behavior: getScrollBehavior() })
               }
               title="View Tracked Learning"
               role="button"
@@ -1140,7 +1200,7 @@ export default function Dashboard() {
                   e.preventDefault();
                   document
                     .getElementById('my-tracked-learning')
-                    ?.scrollIntoView({ behavior: 'smooth' });
+                    ?.scrollIntoView({ behavior: getScrollBehavior() });
                 }
               }}
             >
@@ -1211,7 +1271,7 @@ export default function Dashboard() {
                 if (overall.inProgress > 0 || inProgressSkills.length > 0) {
                   document
                     .getElementById('action-center')
-                    ?.scrollIntoView({ behavior: 'smooth' });
+                    ?.scrollIntoView({ behavior: getScrollBehavior() });
                 }
               }}
               title={
@@ -1237,7 +1297,7 @@ export default function Dashboard() {
                   e.preventDefault();
                   document
                     .getElementById('action-center')
-                    ?.scrollIntoView({ behavior: 'smooth' });
+                    ?.scrollIntoView({ behavior: getScrollBehavior() });
                 }
               }}
             >
@@ -1284,67 +1344,79 @@ export default function Dashboard() {
       </div>
 
       {/* Collapsible Earned Certifications Shelf */}
-      {showEarnedCerts && completedCerts.length > 0 && (
-        <div className={styles.earnedPanel}>
-          <div className={styles.earnedHeader}>
-            <h2 className={styles.activityTitle} style={{ margin: 0 }}>
-              <CheckmarkCircle20Regular
-                style={{ color: tokens.colorPaletteGreenForeground1 }}
-              />
-              My Earned Certifications
-              <span className={styles.activityCount}>
-                {completedCerts.length}
-              </span>
-            </h2>
-            <button
-              type="button"
-              className={styles.quickActionBtn}
-              onClick={() => setShowEarnedCerts(false)}
-            >
-              Hide
-            </button>
-          </div>
-          <div className={styles.earnedGrid}>
-            {completedCerts.map((cert) => {
-              const badgeUrl = getBadgeUrl(cert.level, cert.id);
-              const completedDate = completionDates[cert.id];
-              return (
-                <div
-                  key={cert.id}
-                  className={styles.activityItem}
-                  onClick={() => navigate(`/path/${cert.pathId}?cert=${cert.id}`)}
+      {completedCerts.length > 0 && (
+        <div
+          className={mergeClasses(
+            styles.earnedCollapse,
+            showEarnedCerts && styles.earnedCollapseOpen
+          )}
+          aria-hidden={!showEarnedCerts}
+          inert={!showEarnedCerts}
+        >
+          <div className={styles.earnedCollapseInner}>
+            <div className={styles.earnedPanel}>
+              <div className={styles.earnedHeader}>
+                <h2 className={styles.activityTitle} style={{ margin: 0 }}>
+                  <CheckmarkCircle20Regular
+                    style={{ color: tokens.colorPaletteGreenForeground1 }}
+                  />
+                  My Earned Certifications
+                  <span className={styles.activityCount}>
+                    {completedCerts.length}
+                  </span>
+                </h2>
+                <button
+                  type="button"
+                  className={styles.quickActionBtn}
+                  onClick={() => setShowEarnedCerts(false)}
                 >
-                  {badgeUrl ? (
-                    <img
-                      src={badgeUrl}
-                      alt={`${cert.examCode} badge`}
-                      className={styles.earnedBadgeImg}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className={styles.activityItemIcon}>
-                      <Certificate20Regular />
+                  Hide
+                </button>
+              </div>
+              <div className={styles.earnedGrid}>
+                {completedCerts.map((cert) => {
+                  const badgeUrl = getBadgeUrl(cert.level, cert.id);
+                  const completedDate = completionDates[cert.id];
+                  return (
+                    <div
+                      key={cert.id}
+                      className={styles.activityItem}
+                      onClick={() => navigate(`/path/${cert.pathId}?cert=${cert.id}`)}
+                    >
+                      {badgeUrl ? (
+                        <img
+                          src={badgeUrl}
+                          alt={`${cert.examCode} badge`}
+                          className={styles.earnedBadgeImg}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className={styles.activityItemIcon}>
+                          <Certificate20Regular />
+                        </div>
+                      )}
+                      <div className={styles.activityItemContent}>
+                        <span className={styles.activityItemName}>
+                          {cert.name}
+                        </span>
+                        <span className={styles.activityItemCode}>
+                          {cert.examCode}
+                          {completedDate ? ` • Passed ${formatDate(completedDate)}` : ''}
+                        </span>
+                      </div>
+                      <Badge color={cert.pathColor} small>
+                        {cert.pathName}
+                      </Badge>
+                      <ChevronRight16Regular />
                     </div>
-                  )}
-                  <div className={styles.activityItemContent}>
-                    <span className={styles.activityItemName}>
-                      {cert.name}
-                    </span>
-                    <span className={styles.activityItemCode}>
-                      {cert.examCode}
-                      {completedDate ? ` • Passed ${formatDate(completedDate)}` : ''}
-                    </span>
-                  </div>
-                  <Badge color={cert.pathColor} small>
-                    {cert.pathName}
-                  </Badge>
-                  <ChevronRight16Regular />
-                </div>
-              );
-            })}
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       )}
+      </div>
 
       {/* Action Center */}
       {(inProgressCerts.length > 0 ||
@@ -1522,12 +1594,21 @@ export default function Dashboard() {
                   <div
                     className={styles.pathCard}
                     onClick={() => navigate('/career-paths?role=custom')}
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Open Custom Career roadmap"
+                    onKeyDown={(e) => {
+                      if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        navigate('/career-paths?role=custom');
+                      }
+                    }}
                     style={{
                       '--card-accent': 'var(--colorBrandForeground1)',
                       '--card-glow': 'var(--glow-azure)',
                     }}
                   >
-                    <div className={styles.pathCardAccentBar} />
+                    <div className={mergeClasses(styles.pathCardAccentBar, 'path-card-accent')} />
                     <div className={styles.pathCardMetaRow}>
                       <div className={styles.pathCardBadges}>
                         <Badge color="var(--colorBrandForeground1)" small>
@@ -1538,7 +1619,7 @@ export default function Dashboard() {
                     </div>
 
                     <div className={styles.pathIdentityRow}>
-                      <div className={styles.pathIconContainer}>
+                      <div className={mergeClasses(styles.pathIconContainer, 'path-card-icon')}>
                         <Icons.SettingsColor size={24} />
                       </div>
                       <div className={styles.pathTitleGroup}>
@@ -1594,7 +1675,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                 )}
-                {trackedPaths.map((path) => renderPathCard(path, false))}
+                {trackedPaths.map((path, idx) => renderPathCard(path, false, idx))}
               </div>
             )}
 
@@ -1679,7 +1760,7 @@ export default function Dashboard() {
               </div>
 
               <div className={styles.pathsGrid}>
-                {activeIgnoredPaths.map((path) => renderPathCard(path, true))}
+                {activeIgnoredPaths.map((path, idx) => renderPathCard(path, true, idx))}
               </div>
             </div>
           )}
@@ -1699,7 +1780,7 @@ export default function Dashboard() {
               </div>
 
               <div className={styles.pathsGrid}>
-                {retiredIgnoredPaths.map((path) => renderPathCard(path, true))}
+                {retiredIgnoredPaths.map((path, idx) => renderPathCard(path, true, idx))}
               </div>
             </div>
           )}

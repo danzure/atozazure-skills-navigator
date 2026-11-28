@@ -12,6 +12,7 @@ import { PILLARS } from '../../data/certificationPaths';
 import AppliedSkillCard from './AppliedSkillCard';
 import AppliedSkillDetail from './AppliedSkillDetail';
 import SEO from '../common/SEO';
+import { MOTION_DURATION, MOTION_CURVE } from '../../theme/motion';
 import { IconMap as Icons } from '../common/IconMap';
 
 const useStyles = makeStyles({
@@ -223,7 +224,7 @@ const useStyles = makeStyles({
     fontWeight: tokens.fontWeightMedium,
     color: tokens.colorNeutralForeground2,
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, color, box-shadow',
     transitionDuration: '150ms',
     ':hover': {
       color: tokens.colorNeutralForeground1,
@@ -261,7 +262,7 @@ const useStyles = makeStyles({
     display: 'inline-flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalXXS,
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, color, transform',
     transitionDuration: '150ms',
     ':hover': {
       backgroundColor: tokens.colorNeutralBackground1Hover,
@@ -357,6 +358,38 @@ const useStyles = makeStyles({
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
     gap: tokens.spacingVerticalL,
+  },
+  viewFade: {
+    animationDuration: MOTION_DURATION.normal,
+    animationTimingFunction: MOTION_CURVE.decelerate,
+    animationFillMode: 'backwards',
+    animationName: {
+      from: {
+        opacity: 0,
+        transform: 'translateY(6px)',
+      },
+      to: {
+        opacity: 1,
+        transform: 'translateY(0)',
+      },
+    },
+  },
+  cardReveal: {
+    display: 'flex',
+    flexDirection: 'column',
+    animationDuration: '220ms',
+    animationTimingFunction: MOTION_CURVE.decelerate,
+    animationFillMode: 'backwards',
+    animationName: {
+      from: {
+        opacity: 0,
+        transform: 'translateY(8px)',
+      },
+      to: {
+        opacity: 1,
+        transform: 'translateY(0)',
+      },
+    },
   },
   emptyState: {
     textAlign: 'center',
@@ -698,21 +731,21 @@ export default function AppliedSkills() {
 
       {/* Main Content: Poster Board vs Directory Grid */}
       {filteredSkills.length === 0 ? (
-        <div className={styles.emptyState}>
+        <div key="empty-view" className={mergeClasses(styles.emptyState, styles.viewFade)}>
           <h3 className={styles.emptyStateTitle}>No Applied Skills matched your filters</h3>
           <p className={styles.emptyStateText}>Try broadening your search term or resetting your filter selections.</p>
         </div>
       ) : viewMode === 'poster' ? (
-        <div className={styles.posterBoard}>
-          {pillarColumns.map((col) => {
+        <div key="poster-view" className={mergeClasses(styles.posterBoard, styles.viewFade)}>
+          {pillarColumns.map((col, idx) => {
             const beginnerSkills = col.skills.filter((s) => s.level === 'Beginner');
             const intermediateSkills = col.skills.filter((s) => s.level === 'Intermediate');
 
             return (
               <div
                 key={col.id}
-                className={styles.posterColumn}
-                style={{ borderTop: `4px solid ${col.color}` }}
+                className={mergeClasses(styles.posterColumn, styles.cardReveal)}
+                style={{ borderTop: `4px solid ${col.color}`, animationDelay: `${idx * 45}ms` }}
               >
                 <div
                   className={styles.posterColumnHeader}
@@ -770,28 +803,31 @@ export default function AppliedSkills() {
           })}
         </div>
       ) : (
-        <div className={styles.grid}>
-          {filteredSkills.map((skill) => (
-            <AppliedSkillCard
+        <div key="grid-view" className={mergeClasses(styles.grid, styles.viewFade)}>
+          {filteredSkills.map((skill, idx) => (
+            <div
               key={skill.id}
-              skill={skill}
-              status={getAppliedSkillStatus(skill.id)}
-              onToggleStatus={handleToggleStatus}
-              onClick={() => setActiveSkillDetail(skill)}
-            />
+              className={styles.cardReveal}
+              style={{ animationDelay: `${Math.min(idx, 8) * 25}ms` }}
+            >
+              <AppliedSkillCard
+                skill={skill}
+                status={getAppliedSkillStatus(skill.id)}
+                onToggleStatus={handleToggleStatus}
+                onClick={() => setActiveSkillDetail(skill)}
+              />
+            </div>
           ))}
         </div>
       )}
 
       {/* Detail Modal / Drawer */}
-      {activeSkillDetail && (
-        <AppliedSkillDetail
-          skill={activeSkillDetail}
-          status={getAppliedSkillStatus(activeSkillDetail.id)}
-          onClose={() => setActiveSkillDetail(null)}
-          onSetStatus={handleSetStatus}
-        />
-      )}
+      <AppliedSkillDetail
+        skill={activeSkillDetail}
+        status={activeSkillDetail ? getAppliedSkillStatus(activeSkillDetail.id) : APPLIED_SKILL_STATUS.NOT_STARTED}
+        onClose={() => setActiveSkillDetail(null)}
+        onSetStatus={handleSetStatus}
+      />
     </div>
   );
 }

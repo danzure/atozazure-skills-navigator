@@ -56,6 +56,7 @@ import {
   BookmarkRegular,
   BookmarkFilled,
   BookmarkOffRegular,
+  SparkleRegular,
 } from '@fluentui/react-icons';
 
 // Microsoft Product Icons (custom SVGs for certification paths)
@@ -163,6 +164,7 @@ export const IconMap = {
   Bookmark: withSize(BookmarkRegular),
   BookmarkFilled: withSize(BookmarkFilled),
   BookmarkOff: withSize(BookmarkOffRegular),
+  Sparkle: withSize(SparkleRegular),
   
   // New role icons
   Settings: withSize(SettingsRegular),

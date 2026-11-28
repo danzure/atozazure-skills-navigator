@@ -13,6 +13,7 @@ import {
 } from '@fluentui/react-icons';
 import { certificationPaths, PILLARS } from '../../data/certificationPaths';
 import { useProgressContext } from '../../context/ProgressContext';
+import { MOTION_DURATION, MOTION_CURVE, MOTION_TRANSITION_PROPS } from '../../theme/motion';
 import { IconMap as Icons } from '../common/IconMap';
 
 const useStyles = makeStyles({
@@ -20,10 +21,20 @@ const useStyles = makeStyles({
     position: 'fixed',
     inset: 0,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backdropFilter: 'blur(2px)',
     zIndex: 199,
+    opacity: 0,
+    pointerEvents: 'none',
+    transitionProperty: 'opacity',
+    transitionDuration: MOTION_DURATION.gentle,
+    transitionTimingFunction: MOTION_CURVE.standard,
     '@media (min-width: 1025px)': {
       display: 'none',
     },
+  },
+  overlayVisible: {
+    opacity: 1,
+    pointerEvents: 'auto',
   },
   sidebar: {
     position: 'fixed',
@@ -38,8 +49,8 @@ const useStyles = makeStyles({
     overflowY: 'auto',
     overflowX: 'hidden',
     transitionProperty: 'width, transform',
-    transitionDuration: tokens.durationNormal,
-    transitionTimingFunction: tokens.curveEasyEase,
+    transitionDuration: MOTION_DURATION.gentle,
+    transitionTimingFunction: MOTION_CURVE.standard,
     boxShadow: tokens.shadow2,
     boxSizing: 'border-box',
     '@media (max-width: 1024px)': {
@@ -96,7 +107,7 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground2,
     cursor: 'pointer',
     flexShrink: 0,
-    transitionProperty: 'all',
+    transitionProperty: MOTION_TRANSITION_PROPS.colors + ', transform',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     ':hover': {
@@ -315,7 +326,11 @@ export default function Sidebar({ isOpen, onClose, onToggle }) {
 
   return (
     <>
-      {isOpen && <div className={styles.overlay} onClick={onClose} />}
+      <div
+        className={mergeClasses(styles.overlay, isOpen && styles.overlayVisible)}
+        onClick={onClose}
+        aria-hidden={!isOpen}
+      />
       <aside
         className={mergeClasses(
           styles.sidebar,

@@ -104,6 +104,7 @@ const useStyles = makeStyles({
  * @param {boolean} [props.small=false] - If true, renders a smaller badge
  * @param {boolean} [props.outline=false] - If true, renders with an outline instead of solid background
  * @param {string} [props.className] - Optional additional CSS class name
+ * @param {string} [props.title] - Optional native tooltip text
  */
 export default function Badge({
   children,
@@ -112,6 +113,7 @@ export default function Badge({
   small = false,
   outline = false,
   className,
+  title,
 }) {
   const styles = useStyles();
 
@@ -139,6 +141,7 @@ export default function Badge({
         className
       )}
       style={dynamicStyle}
+      title={title}
     >
       {children}
     </span>

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import {
   FluentProvider,
   makeStyles,
@@ -7,14 +7,15 @@ import {
   mergeClasses,
 } from '@fluentui/react-components';
 import { customLightTheme, customDarkTheme } from './theme/fluentTheme';
+import { MOTION_DURATION, MOTION_CURVE } from './theme/motion';
 import { ProgressProvider } from './context/ProgressContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { CurrencyProvider } from './context/CurrencyContext';
 import { ToastProvider } from './context/ToastContext';
 import Header from './components/Layout/Header';
 import Sidebar from './components/Layout/Sidebar';
-import { CommandPalette, DataModal } from './components/common';
-import { useState, Suspense, lazy, useEffect } from 'react';
+import { CommandPalette, DataModal, RouteTransition } from './components/common';
+import { useState, Suspense, lazy, useEffect, useRef } from 'react';
 
 const Dashboard = lazy(() => import('./components/Dashboard/Dashboard'));
 const PathMap = lazy(() => import('./components/PathMap/PathMap'));
@@ -38,11 +39,11 @@ const useStyles = makeStyles({
     flexGrow: 1,
     marginLeft: 'var(--sidebar-width, 280px)',
     height: 'calc(100vh - var(--header-height, 48px))',
-    overflowY: 'scroll',
+    overflowY: 'auto',
     overflowX: 'hidden',
     transitionProperty: 'margin-left',
-    transitionDuration: '250ms',
-    transitionTimingFunction: 'cubic-bezier(0.33, 1, 0.68, 1)',
+    transitionDuration: MOTION_DURATION.gentle,
+    transitionTimingFunction: MOTION_CURVE.standard,
     '@media (max-width: 768px)': {
       marginLeft: 0,
       paddingBottom: 'var(--safe-area-bottom, 0px)',
@@ -157,12 +158,20 @@ function ThemedFluentProvider({ children }) {
  */
 function AppLayout() {
   const styles = useStyles();
+  const location = useLocation();
+  const mainRef = useRef(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [dataModalOpen, setDataModalOpen] = useState(false);
 
   const toggleSidebar = () => setSidebarOpen((prev) => !prev);
   const closeSidebar = () => setSidebarOpen(false);
+
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -185,6 +194,7 @@ function AppLayout() {
       <div className={styles.appBody}>
         <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} onToggle={toggleSidebar} />
         <main
+          ref={mainRef}
           className={mergeClasses(
             styles.appContent,
             !sidebarOpen && styles.appContentCollapsed
@@ -192,17 +202,22 @@ function AppLayout() {
           id="main-content"
         >
           <Suspense fallback={<LoadingSkeleton />}>
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/career-paths" element={<CareerPathBuilder />} />
-              <Route path="/applied-skills" element={<AppliedSkills />} />
-              <Route path="/path/:pathId" element={<PathMap />} />
-              <Route
-                path="/privacy"
-                element={<PrivacyPolicy onOpenDataModal={() => setDataModalOpen(true)} />}
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <RouteTransition routeKey={location.pathname}>
+              <Routes>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/career-paths" element={<CareerPathBuilder />} />
+                <Route path="/applied-skills" element={<AppliedSkills />} />
+                <Route
+                  path="/path/:pathId"
+                  element={<PathMap isModalOpen={commandPaletteOpen || dataModalOpen} />}
+                />
+                <Route
+                  path="/privacy"
+                  element={<PrivacyPolicy onOpenDataModal={() => setDataModalOpen(true)} />}
+                />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </RouteTransition>
           </Suspense>
         </main>
       </div>

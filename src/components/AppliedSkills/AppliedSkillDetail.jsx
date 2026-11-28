@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   makeStyles,
@@ -7,48 +7,12 @@ import {
   mergeClasses,
 } from '@fluentui/react-components';
 import Badge from '../common/Badge';
+import SlideOverDrawer from '../common/SlideOverDrawer';
 import { IconMap as Icons } from '../common/IconMap';
 import { APPLIED_SKILL_STATUS } from '../../data/appliedSkills';
 import { getCertById } from '../../data/certificationPaths';
 
 const useStyles = makeStyles({
-  overlay: {
-    position: 'fixed',
-    inset: 0,
-    backgroundColor: 'var(--bg-overlay, rgba(0, 0, 0, 0.5))',
-    zIndex: 500, // --z-modal
-    backdropFilter: 'blur(2px)',
-    animationDuration: '150ms',
-    animationTimingFunction: 'ease-out',
-    animationName: {
-      from: { opacity: 0 },
-      to: { opacity: 1 },
-    },
-  },
-  drawer: {
-    position: 'fixed',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    width: '100%',
-    maxWidth: '520px',
-    backgroundColor: tokens.colorNeutralBackground1,
-    boxShadow: tokens.shadow64,
-    zIndex: 501,
-    display: 'flex',
-    flexDirection: 'column',
-    overflowY: 'auto',
-    borderLeftWidth: '1px',
-    borderLeftStyle: 'solid',
-    borderLeftColor: tokens.colorNeutralStroke2,
-    boxSizing: 'border-box',
-    animationDuration: '200ms',
-    animationTimingFunction: 'cubic-bezier(0, 0, 0, 1)',
-    animationName: {
-      from: { transform: 'translateX(100%)' },
-      to: { transform: 'translateX(0)' },
-    },
-  },
   header: {
     display: 'flex',
     alignItems: 'flex-start',
@@ -58,10 +22,8 @@ const useStyles = makeStyles({
     borderBottomStyle: 'solid',
     borderBottomColor: tokens.colorNeutralStroke3,
     gap: tokens.spacingHorizontalL,
-    position: 'sticky',
-    top: 0,
+    flexShrink: 0,
     backgroundColor: tokens.colorNeutralBackground1,
-    zIndex: 10,
   },
   headerTitleGroup: {
     display: 'flex',
@@ -116,6 +78,7 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     gap: tokens.spacingVerticalXXL,
     flexGrow: 1,
+    overflowY: 'auto',
   },
   section: {
     display: 'flex',
@@ -185,7 +148,7 @@ const useStyles = makeStyles({
     fontWeight: tokens.fontWeightMedium,
     color: tokens.colorNeutralForeground2,
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, color, box-shadow',
     transitionDuration: '150ms',
     ':hover': {
       color: tokens.colorNeutralForeground1,
@@ -220,7 +183,7 @@ const useStyles = makeStyles({
     textDecorationLine: 'none',
     fontSize: tokens.fontSizeBase200,
     fontWeight: tokens.fontWeightSemibold,
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, color, transform',
     transitionDuration: '150ms',
     ':hover': {
       backgroundColor: tokens.colorNeutralBackground1Hover,
@@ -238,11 +201,9 @@ const useStyles = makeStyles({
     borderTopStyle: 'solid',
     borderTopColor: tokens.colorNeutralStroke3,
     backgroundColor: tokens.colorNeutralBackground1,
-    position: 'sticky',
-    bottom: 0,
+    flexShrink: 0,
     display: 'flex',
     gap: tokens.spacingHorizontalM,
-    zIndex: 10,
   },
   launchBtn: {
     flexGrow: 1,
@@ -258,7 +219,7 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase300,
     fontWeight: tokens.fontWeightSemibold,
     textDecorationLine: 'none',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, transform',
     transitionDuration: '150ms',
     ':hover': {
       backgroundColor: tokens.colorBrandBackgroundHover,
@@ -289,179 +250,168 @@ export default function AppliedSkillDetail({
   onSetStatus,
 }) {
   const styles = useStyles();
+  const isOpen = Boolean(skill);
+  const [cachedSkill, setCachedSkill] = useState(skill);
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+  if (skill && skill !== cachedSkill) {
+    setCachedSkill(skill);
+  }
 
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [onClose]);
+  const displaySkill = skill || cachedSkill;
 
-  if (!skill) return null;
+  if (!displaySkill) return null;
 
   return (
-    <>
-      <div className={styles.overlay} onClick={onClose} aria-hidden="true" />
-      <aside
-        className={styles.drawer}
-        role="dialog"
-        aria-modal="true"
-        aria-label={skill.title}
-      >
-        <header className={styles.header}>
-          <div className={styles.headerTitleGroup}>
-            <div className={styles.badgeWrapper}>
-              <Icons.AppliedSkills size={52} />
+    <SlideOverDrawer
+      open={isOpen}
+      onClose={onClose}
+      width="520px"
+      ariaLabel={displaySkill.title}
+    >
+      <header className={styles.header}>
+        <div className={styles.headerTitleGroup}>
+          <div className={styles.badgeWrapper}>
+            <Icons.AppliedSkills size={52} />
+          </div>
+          <div className={styles.headerText}>
+            <div className={styles.badgeList}>
+              <Badge variant={displaySkill.focus.toLowerCase()}>
+                {displaySkill.focus}
+              </Badge>
+              <Badge variant="default">
+                {displaySkill.level}
+              </Badge>
+              {displaySkill.isNew && (
+                <Badge variant="new">
+                  New
+                </Badge>
+              )}
             </div>
-            <div className={styles.headerText}>
-              <div className={styles.badgeList}>
-                <Badge variant={skill.focus.toLowerCase()}>
-                  {skill.focus}
-                </Badge>
-                <Badge variant="default">
-                  {skill.level}
-                </Badge>
-                {skill.isNew && (
-                  <Badge variant="new">
-                    New
-                  </Badge>
-                )}
-              </div>
-              <h2 className={styles.title}>{skill.title}</h2>
+            <h2 className={styles.title}>{displaySkill.title}</h2>
+          </div>
+        </div>
+        <button
+          type="button"
+          className={styles.closeBtn}
+          onClick={onClose}
+          aria-label="Close details"
+        >
+          <Icons.X size={20} />
+        </button>
+      </header>
+
+      <div className={styles.body}>
+        {/* Status Selector */}
+        <section className={styles.section}>
+          <h3 className={styles.sectionTitle}>Your Progress</h3>
+          <div className={styles.statusSelector}>
+            <button
+              type="button"
+              className={mergeClasses(
+                styles.statusBtn,
+                status === APPLIED_SKILL_STATUS.NOT_STARTED && styles.statusBtnActive
+              )}
+              onClick={() => onSetStatus(displaySkill.id, APPLIED_SKILL_STATUS.NOT_STARTED)}
+            >
+              <Icons.Circle size={16} />
+              Not Started
+            </button>
+            <button
+              type="button"
+              className={mergeClasses(
+                styles.statusBtn,
+                status === APPLIED_SKILL_STATUS.IN_PROGRESS && mergeClasses(styles.statusBtnActive, styles.statusBtnActiveInProgress)
+              )}
+              onClick={() => onSetStatus(displaySkill.id, APPLIED_SKILL_STATUS.IN_PROGRESS)}
+            >
+              <Icons.Clock size={16} />
+              In Progress
+            </button>
+            <button
+              type="button"
+              className={mergeClasses(
+                styles.statusBtn,
+                status === APPLIED_SKILL_STATUS.COMPLETED && mergeClasses(styles.statusBtnActive, styles.statusBtnActiveCompleted)
+              )}
+              onClick={() => onSetStatus(displaySkill.id, APPLIED_SKILL_STATUS.COMPLETED)}
+            >
+              <Icons.CheckCircle2 size={16} />
+              Earned
+            </button>
+          </div>
+        </section>
+
+        {/* Scenario Overview */}
+        <section className={styles.section}>
+          <h3 className={styles.sectionTitle}>Scenario Overview</h3>
+          <p className={styles.desc}>{displaySkill.summary}</p>
+        </section>
+
+        {/* Assessment Metadata */}
+        <section className={styles.section}>
+          <h3 className={styles.sectionTitle}>Lab Details</h3>
+          <div className={styles.metaGrid}>
+            <div className={styles.metaItem}>
+              <span className={styles.metaLabel}>Duration</span>
+              <span className={styles.metaVal}>{displaySkill.duration}</span>
+            </div>
+            <div className={styles.metaItem}>
+              <span className={styles.metaLabel}>Cost</span>
+              <span className={styles.metaVal}>Free</span>
+            </div>
+            <div className={styles.metaItem}>
+              <span className={styles.metaLabel}>Format</span>
+              <span className={styles.metaVal}>Interactive Sandbox Lab</span>
+            </div>
+            <div className={styles.metaItem}>
+              <span className={styles.metaLabel}>Pillar</span>
+              <span className={styles.metaVal}>{displaySkill.pillar}</span>
             </div>
           </div>
-          <button
-            type="button"
-            className={styles.closeBtn}
-            onClick={onClose}
-            aria-label="Close details"
-          >
-            <Icons.X size={20} />
-          </button>
-        </header>
+        </section>
 
-        <div className={styles.body}>
-          {/* Status Selector */}
+        {/* Related Role-Based Certifications */}
+        {displaySkill.relatedCerts && displaySkill.relatedCerts.length > 0 && (
           <section className={styles.section}>
-            <h3 className={styles.sectionTitle}>Your Progress</h3>
-            <div className={styles.statusSelector}>
-              <button
-                type="button"
-                className={mergeClasses(
-                  styles.statusBtn,
-                  status === APPLIED_SKILL_STATUS.NOT_STARTED && styles.statusBtnActive
-                )}
-                onClick={() => onSetStatus(skill.id, APPLIED_SKILL_STATUS.NOT_STARTED)}
-              >
-                <Icons.Circle size={16} />
-                Not Started
-              </button>
-              <button
-                type="button"
-                className={mergeClasses(
-                  styles.statusBtn,
-                  status === APPLIED_SKILL_STATUS.IN_PROGRESS && mergeClasses(styles.statusBtnActive, styles.statusBtnActiveInProgress)
-                )}
-                onClick={() => onSetStatus(skill.id, APPLIED_SKILL_STATUS.IN_PROGRESS)}
-              >
-                <Icons.Clock size={16} />
-                In Progress
-              </button>
-              <button
-                type="button"
-                className={mergeClasses(
-                  styles.statusBtn,
-                  status === APPLIED_SKILL_STATUS.COMPLETED && mergeClasses(styles.statusBtnActive, styles.statusBtnActiveCompleted)
-                )}
-                onClick={() => onSetStatus(skill.id, APPLIED_SKILL_STATUS.COMPLETED)}
-              >
-                <Icons.CheckCircle2 size={16} />
-                Earned
-              </button>
+            <h3 className={styles.sectionTitle}>Reinforces Certifications</h3>
+            <p className={styles.desc}>
+              Completing this scenario lab directly validates knowledge measured in the following role-based certifications:
+            </p>
+            <div className={styles.certChips}>
+              {displaySkill.relatedCerts.map((certId) => {
+                const certInfo = getCertById(certId);
+                const examCode = certInfo?.cert?.examCode || certId.toUpperCase();
+                const certName = certInfo?.cert?.name || '';
+                const pathId = certInfo?.path?.id;
+
+                return (
+                  <Link
+                    key={certId}
+                    to={pathId ? `/path/${pathId}?cert=${certId}` : `/`}
+                    className={styles.certChip}
+                    title={certName}
+                  >
+                    <Icons.Award size={16} />
+                    <span>{examCode}</span>
+                  </Link>
+                );
+              })}
             </div>
           </section>
+        )}
+      </div>
 
-          {/* Scenario Overview */}
-          <section className={styles.section}>
-            <h3 className={styles.sectionTitle}>Scenario Overview</h3>
-            <p className={styles.desc}>{skill.summary}</p>
-          </section>
-
-          {/* Assessment Metadata */}
-          <section className={styles.section}>
-            <h3 className={styles.sectionTitle}>Lab Details</h3>
-            <div className={styles.metaGrid}>
-              <div className={styles.metaItem}>
-                <span className={styles.metaLabel}>Duration</span>
-                <span className={styles.metaVal}>{skill.duration}</span>
-              </div>
-              <div className={styles.metaItem}>
-                <span className={styles.metaLabel}>Cost</span>
-                <span className={styles.metaVal}>Free</span>
-              </div>
-              <div className={styles.metaItem}>
-                <span className={styles.metaLabel}>Format</span>
-                <span className={styles.metaVal}>Interactive Sandbox Lab</span>
-              </div>
-              <div className={styles.metaItem}>
-                <span className={styles.metaLabel}>Pillar</span>
-                <span className={styles.metaVal}>{skill.pillar}</span>
-              </div>
-            </div>
-          </section>
-
-          {/* Related Role-Based Certifications */}
-          {skill.relatedCerts && skill.relatedCerts.length > 0 && (
-            <section className={styles.section}>
-              <h3 className={styles.sectionTitle}>Reinforces Certifications</h3>
-              <p className={styles.desc}>
-                Completing this scenario lab directly validates knowledge measured in the following role-based certifications:
-              </p>
-              <div className={styles.certChips}>
-                {skill.relatedCerts.map((certId) => {
-                  const certInfo = getCertById(certId);
-                  const examCode = certInfo?.cert?.examCode || certId.toUpperCase();
-                  const certName = certInfo?.cert?.name || '';
-                  const pathId = certInfo?.path?.id;
-
-                  return (
-                    <Link
-                      key={certId}
-                      to={pathId ? `/path/${pathId}?cert=${certId}` : `/`}
-                      className={styles.certChip}
-                      title={certName}
-                    >
-                      <Icons.Award size={16} />
-                      <span>{examCode}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-        </div>
-
-        <footer className={styles.footer}>
-          <a
-            href={skill.learnUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.launchBtn}
-          >
-            <span>Launch Assessment on Microsoft Learn</span>
-            <Icons.ExternalLink size={16} />
-          </a>
-        </footer>
-      </aside>
-    </>
+      <footer className={styles.footer}>
+        <a
+          href={displaySkill.learnUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.launchBtn}
+        >
+          <span>Launch Assessment on Microsoft Learn</span>
+          <Icons.ExternalLink size={16} />
+        </a>
+      </footer>
+    </SlideOverDrawer>
   );
 }

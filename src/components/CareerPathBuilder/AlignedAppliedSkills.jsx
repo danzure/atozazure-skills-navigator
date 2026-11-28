@@ -3,6 +3,7 @@ import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { getAppliedSkillsForCert, APPLIED_SKILL_STATUS } from '../../data/appliedSkills';
 import { useProgressContext } from '../../context/ProgressContext';
 import { useToast } from '../../context/ToastContext';
+import { MOTION_DURATION, MOTION_CURVE } from '../../theme/motion';
 import { IconMap as Icons } from '../common/IconMap';
 import Badge from '../common/Badge';
 
@@ -127,18 +128,30 @@ const useClasses = makeStyles({
   toggleBtnExpanded: {
     transform: 'rotate(180deg)',
   },
+  listCollapse: {
+    display: 'grid',
+    gridTemplateRows: '0fr',
+    opacity: 0,
+    transitionProperty: 'grid-template-rows, opacity',
+    transitionDuration: MOTION_DURATION.normal,
+    transitionTimingFunction: MOTION_CURVE.standard,
+    pointerEvents: 'none',
+  },
+  listCollapseExpanded: {
+    gridTemplateRows: '1fr',
+    opacity: 1,
+    pointerEvents: 'auto',
+  },
+  listCollapseInner: {
+    overflow: 'hidden',
+    minHeight: 0,
+  },
   list: {
     padding: tokens.spacingVerticalM,
     display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalS,
     borderTop: `1px solid ${tokens.colorNeutralStroke3}`,
-    animationName: {
-      from: { opacity: 0, transform: 'translateY(-4px)' },
-      to: { opacity: 1, transform: 'translateY(0)' },
-    },
-    animationDuration: 'var(--duration-fast)',
-    animationTimingFunction: 'var(--curve-easy-ease)',
   },
   item: {
     display: 'flex',
@@ -149,7 +162,7 @@ const useClasses = makeStyles({
     backgroundColor: tokens.colorNeutralBackground1,
     border: `1px solid ${tokens.colorNeutralStroke3}`,
     borderRadius: tokens.borderRadiusMedium,
-    transitionProperty: 'all',
+    transitionProperty: 'border-color, box-shadow, transform',
     transitionDuration: 'var(--duration-faster)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     ':hover': {
@@ -257,7 +270,7 @@ const useClasses = makeStyles({
     fontWeight: tokens.fontWeightMedium,
     cursor: 'pointer',
     whiteSpace: 'nowrap',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, color, box-shadow, transform',
     transitionDuration: 'var(--duration-faster)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     ':hover': {
@@ -306,7 +319,7 @@ const useClasses = makeStyles({
     textDecoration: 'none',
     cursor: 'pointer',
     boxSizing: 'border-box',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, color, box-shadow, transform',
     transitionDuration: 'var(--duration-fast)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     ':active': {
@@ -451,9 +464,17 @@ export const AlignedAppliedSkills = memo(({ certId, certCode, onSelectSkill }) =
         </div>
       </div>
 
-      {isExpanded && (
-        <div className={c.list}>
-          {skills.map((skill) => {
+      <div
+        className={mergeClasses(
+          c.listCollapse,
+          isExpanded && c.listCollapseExpanded
+        )}
+        aria-hidden={!isExpanded}
+        inert={!isExpanded}
+      >
+        <div className={c.listCollapseInner}>
+          <div className={c.list}>
+            {skills.map((skill) => {
             const skillStatus = getAppliedSkillStatus(skill.id);
             const isCompleted = skillStatus === APPLIED_SKILL_STATUS.COMPLETED;
             const isInProgress = skillStatus === APPLIED_SKILL_STATUS.IN_PROGRESS;
@@ -569,8 +590,9 @@ export const AlignedAppliedSkills = memo(({ certId, certCode, onSelectSkill }) =
               </div>
             );
           })}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 });
