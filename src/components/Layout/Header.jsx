@@ -1,9 +1,9 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useMemo } from 'react';
 import {
   makeStyles,
   shorthands,
-  tokens,
   mergeClasses,
+  tokens,
 } from '@fluentui/react-components';
 import {
   LineHorizontal320Regular,
@@ -11,73 +11,98 @@ import {
   Search20Regular,
   Database16Regular,
 } from '@fluentui/react-icons';
+import { Link } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
-import { certificationPaths } from '../../data/certificationPaths';
 import ThemeToggle from './ThemeToggle';
 
 const useStyles = makeStyles({
-  header: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: '48px',
+  headerBase: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    ...shorthands.padding(0, '16px'),
+    position: 'sticky',
+    top: 0,
     zIndex: 300,
+    width: '100%',
+    flexShrink: 0,
+    height: '3.5rem',
+    minHeight: '3.5rem',
+    maxHeight: '3.5rem',
     boxSizing: 'border-box',
-    fontFamily:
-      "'Segoe UI Variable Text', 'Segoe UI Variable Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
-    transitionProperty: 'background, background-color, border-color, box-shadow',
+    ...shorthands.padding('0', tokens.spacingHorizontalM),
+    transitionProperty: 'background-color, border-bottom-color',
     transitionDuration: tokens.durationNormal,
     transitionTimingFunction: tokens.curveEasyEase,
+    ...shorthands.borderBottom(tokens.strokeWidthThin, 'solid', 'transparent'),
+    '@media (min-width: 768px)': {
+      ...shorthands.padding('0', tokens.spacingHorizontalXL),
+    },
+    '@media (min-width: 900px)': {
+      height: '3rem',
+      minHeight: '3rem',
+      maxHeight: '3rem',
+    },
   },
   headerLight: {
-    backgroundImage: 'linear-gradient(135deg, #0078d4, #005a9e)',
-    backgroundColor: '#0078d4',
-    color: '#ffffff',
+    backgroundColor: tokens.colorBrandBackground,
     ...shorthands.borderBottom(tokens.strokeWidthThin, 'solid', 'transparent'),
-    boxShadow: '0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04)',
+    color: tokens.colorNeutralForegroundOnBrand,
+    boxShadow: tokens.shadow2,
   },
   headerDark: {
-    backgroundImage: 'none',
-    backgroundColor: '#1b1a19',
+    backgroundColor: tokens.colorNeutralBackground1,
+    ...shorthands.borderBottom(
+      tokens.strokeWidthThin,
+      'solid',
+      tokens.colorNeutralStroke2
+    ),
     color: tokens.colorNeutralForeground1,
-    ...shorthands.borderBottom(tokens.strokeWidthThin, 'solid', tokens.colorNeutralStroke2),
-    boxShadow: 'none',
+    boxShadow: tokens.shadow2,
   },
-  left: {
+
+  // Left Section: Mobile Sidebar Toggle + Brand Icon & Title
+  headerLeftGroup: {
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
-    flexGrow: 1,
     minWidth: 0,
+    zIndex: 10,
+    flexShrink: 0,
   },
   menuBtn: {
     display: 'none',
     alignItems: 'center',
     justifyContent: 'center',
-    width: '32px',
-    height: '32px',
-    ...shorthands.padding(0),
-    ...shorthands.borderRadius('6px'),
+    width: '2.25rem',
+    height: '2.25rem',
+    ...shorthands.padding('0'),
+    ...shorthands.borderRadius(tokens.borderRadiusMedium),
     ...shorthands.border('none'),
     backgroundColor: 'transparent',
     cursor: 'pointer',
     flexShrink: 0,
+    boxSizing: 'border-box',
     transitionProperty: 'background-color, color',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     '@media (max-width: 1024px)': {
       display: 'inline-flex',
     },
+    '@media (min-width: 900px)': {
+      width: '2rem',
+      height: '2rem',
+    },
+    ':focus-visible': {
+      outlineWidth: tokens.strokeWidthThin,
+      outlineStyle: 'solid',
+      outlineColor: tokens.colorStrokeFocus2,
+      outlineOffset: tokens.strokeWidthThick,
+    },
   },
   menuBtnLight: {
-    color: '#ffffff',
+    color: tokens.colorNeutralForegroundOnBrand,
     ':hover': {
-      backgroundColor: 'rgba(255, 255, 255, 0.15)',
+      backgroundColor: `color-mix(in srgb, ${tokens.colorNeutralForegroundOnBrand} 15%, transparent)`,
     },
   },
   menuBtnDark: {
@@ -86,264 +111,282 @@ const useStyles = makeStyles({
       backgroundColor: tokens.colorSubtleBackgroundHover,
     },
   },
-  brand: {
+  brandContainer: {
     display: 'flex',
-    alignItems: 'baseline',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
     minWidth: 0,
-    color: 'inherit',
-    textDecorationLine: 'none',
   },
-  brandPrefix: {
-    fontWeight: 600,
-    fontSize: '18px',
-    letterSpacing: '-0.45px',
+  brandLink: {
     fontFamily:
-      "'Segoe UI Variable Text', 'Segoe UI Variable Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
-    color: 'inherit',
+      '"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif',
+    fontWeight: tokens.fontWeightBold,
+    fontSize: '1.125rem',
+    lineHeight: '1.6875rem',
+    letterSpacing: '-0.025em',
     textDecorationLine: 'none',
+    cursor: 'pointer',
     flexShrink: 0,
+    display: 'inline-flex',
+    alignItems: 'center',
+    minHeight: '2.75rem',
+    gap: tokens.spacingHorizontalXS,
     transitionProperty: 'opacity',
-    transitionDuration: '150ms',
-    transitionTimingFunction: 'ease',
+    transitionDuration: tokens.durationFast,
+    transitionTimingFunction: tokens.curveEasyEase,
+    '@media (min-width: 900px)': {
+      minHeight: 'auto',
+    },
     ':hover': {
       opacity: 0.8,
     },
-  },
-  brandDivider: {
-    display: 'none',
-    fontSize: '14px',
-    fontWeight: 400,
-    margin: '0 8px',
-    opacity: 0.4,
-    color: 'inherit',
-    userSelect: 'none',
-    '@media (min-width: 640px)': {
-      display: 'inline',
-    },
-  },
-  brandTitle: {
-    display: 'none',
-    fontSize: '14px',
-    fontWeight: 400,
-    opacity: 0.85,
-    letterSpacing: '0.35px',
-    fontFamily:
-      "'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    textDecorationLine: 'none',
-    color: 'inherit',
-    transitionProperty: 'opacity',
-    transitionDuration: '150ms',
-    transitionTimingFunction: 'ease',
-    ':hover': {
-      opacity: 1,
-    },
-    '@media (min-width: 640px)': {
-      display: 'inline',
-    },
-  },
-  center: {
-    flexGrow: 1,
-    display: 'flex',
-    justifyContent: 'center',
-    maxWidth: '440px',
-    minWidth: 0,
-    ...shorthands.margin(0, tokens.spacingHorizontalS),
-    '@media (max-width: 640px)': {
-      display: 'none',
-    },
-  },
-  searchTrigger: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    height: '32px',
-    ...shorthands.padding(0, '12px'),
-    ...shorthands.borderRadius('4px'),
-    cursor: 'pointer',
-    userSelect: 'none',
-    boxSizing: 'border-box',
-    transitionProperty: 'background-color, border-color, box-shadow, transform',
-    transitionDuration: tokens.durationFast,
-    transitionTimingFunction: tokens.curveEasyEase,
-    ':active': {
-      transform: 'scale(0.99)',
-    },
     ':focus-visible': {
+      outlineWidth: tokens.strokeWidthThin,
       outlineStyle: 'solid',
-      outlineWidth: '2px',
-      outlineColor: '#0078d4',
-      outlineOffset: '0px',
+      outlineColor: tokens.colorStrokeFocus2,
+      outlineOffset: tokens.strokeWidthThick,
     },
   },
-  searchTriggerLight: {
-    backgroundColor: '#ffffff',
-    ...shorthands.border(tokens.strokeWidthThin, 'solid', 'rgba(255, 255, 255, 0.3)'),
-    color: '#616161',
-    boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-    ':hover': {
-      backgroundColor: 'rgba(255, 255, 255, 0.95)',
-      ...shorthands.borderColor('rgba(255, 255, 255, 0.6)'),
-      boxShadow: '0 2px 4px rgba(0, 0, 0, 0.08)',
-    },
+  brandLinkLight: {
+    color: tokens.colorNeutralForegroundOnBrand,
   },
-  searchTriggerDark: {
-    backgroundColor: tokens.colorNeutralBackground3,
-    ...shorthands.border(tokens.strokeWidthThin, 'solid', tokens.colorNeutralStroke2),
-    color: tokens.colorNeutralForeground3,
-    ':hover': {
-      backgroundColor: tokens.colorNeutralBackground1Hover,
-      ...shorthands.borderColor(tokens.colorNeutralStroke1Hover),
-    },
+  brandLinkDark: {
+    color: tokens.colorNeutralForeground1,
   },
-  searchTriggerLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    minWidth: 0,
-    overflow: 'hidden',
-  },
-  searchTriggerIcon: {
-    color: 'inherit',
-    flexShrink: 0,
-    fontSize: '16px',
-  },
-  searchTriggerPlaceholder: {
-    fontSize: '13px',
-    fontWeight: 400,
-    color: 'inherit',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  searchTriggerKbd: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shorthands.padding('2px', '6px'),
-    ...shorthands.borderRadius('3px'),
-    fontFamily: tokens.fontFamilyMonospace,
-    fontSize: '10.5px',
-    fontWeight: 600,
-    lineHeight: 1,
+  brandIcon: {
+    width: '2rem',
+    height: '2rem',
+    objectFit: 'contain',
+    display: 'block',
     flexShrink: 0,
     userSelect: 'none',
+    transitionProperty: 'filter',
+    transitionDuration: tokens.durationNormal,
+    transitionTimingFunction: tokens.curveEasyEase,
   },
-  searchTriggerKbdLight: {
-    backgroundColor: '#f0f0f0',
-    ...shorthands.border(tokens.strokeWidthThin, 'solid', '#e0e0e0'),
-    color: '#616161',
+  brandIconLight: {
+    filter: 'brightness(0) invert(1)',
   },
-  searchTriggerKbdDark: {
-    backgroundColor: tokens.colorNeutralBackground2,
-    ...shorthands.border(tokens.strokeWidthThin, 'solid', tokens.colorNeutralStroke2),
-    color: tokens.colorNeutralForeground2,
+  brandIconDark: {
+    filter: 'none',
   },
-  right: {
+
+  // Right Actions Group: Command Palette Trigger + Data Button + ThemeToggle
+  headerRightGroup: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: '8px',
-    flexGrow: 1,
-    minWidth: 0,
-  },
-  mobileSearchBtn: {
-    display: 'none',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '32px',
-    height: '32px',
-    ...shorthands.padding(0),
-    ...shorthands.borderRadius('6px'),
-    ...shorthands.border('none'),
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
+    gap: tokens.spacingHorizontalS,
     flexShrink: 0,
-    '@media (max-width: 640px)': {
-      display: 'inline-flex',
-    },
+    zIndex: 10,
   },
-  mobileSearchBtnLight: {
-    color: '#ffffff',
-    ':hover': {
-      backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    },
-  },
-  mobileSearchBtnDark: {
-    color: tokens.colorNeutralForeground1,
-    ':hover': {
-      backgroundColor: tokens.colorSubtleBackgroundHover,
-    },
-  },
-  dataBtn: {
+  searchCompactBtn: {
+    width: '2.75rem',
+    height: '2.75rem',
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: '6px',
-    height: '32px',
-    ...shorthands.padding(0, '10px'),
-    ...shorthands.borderRadius('6px'),
+    gap: tokens.spacingHorizontalS,
+    ...shorthands.padding('0'),
+    ...shorthands.borderRadius(tokens.borderRadiusMedium),
     cursor: 'pointer',
-    fontSize: '14px',
-    fontWeight: 500,
+    userSelect: 'none',
+    touchAction: 'manipulation',
     boxSizing: 'border-box',
-    transitionProperty: 'background-color, border-color, color, transform',
+    transitionProperty: 'background-color, border-color, color, box-shadow',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
-    ':active': {
-      transform: 'scale(0.97)',
+    '@media (min-width: 640px)': {
+      width: '12rem',
+      justifyContent: 'space-between',
+      ...shorthands.padding('0', tokens.spacingHorizontalM),
+    },
+    '@media (min-width: 900px)': {
+      height: '2rem',
+    },
+    '@media (min-width: 1024px)': {
+      width: '14rem',
+    },
+    ':focus-visible': {
+      outlineWidth: tokens.strokeWidthThin,
+      outlineStyle: 'solid',
+      outlineColor: tokens.colorStrokeFocus2,
+      outlineOffset: tokens.strokeWidthThick,
     },
   },
-  dataBtnLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    ...shorthands.border(tokens.strokeWidthThin, 'solid', 'rgba(255, 255, 255, 0.2)'),
-    color: '#ffffff',
+  searchLeft: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    minWidth: 0,
+  },
+  searchIconMobile: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+    '@media (min-width: 640px)': {
+      display: 'none',
+    },
+  },
+  searchIconDesktop: {
+    display: 'none',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+    '@media (min-width: 640px)': {
+      display: 'inline-flex',
+    },
+  },
+  searchCompactLight: {
+    backgroundColor: `color-mix(in srgb, ${tokens.colorNeutralForegroundOnBrand} 15%, transparent)`,
+    ...shorthands.border(
+      tokens.strokeWidthThin,
+      'solid',
+      `color-mix(in srgb, ${tokens.colorNeutralForegroundOnBrand} 30%, transparent)`
+    ),
+    color: tokens.colorNeutralForegroundOnBrand,
     ':hover': {
-      backgroundColor: 'rgba(255, 255, 255, 0.25)',
-      ...shorthands.borderColor('rgba(255, 255, 255, 0.3)'),
+      backgroundColor: `color-mix(in srgb, ${tokens.colorNeutralForegroundOnBrand} 25%, transparent)`,
+      ...shorthands.borderColor(
+        `color-mix(in srgb, ${tokens.colorNeutralForegroundOnBrand} 50%, transparent)`
+      ),
+      boxShadow: tokens.shadow2,
     },
   },
-  dataBtnDark: {
-    backgroundColor: tokens.colorNeutralBackground3,
-    ...shorthands.border(tokens.strokeWidthThin, 'solid', tokens.colorNeutralStroke2),
-    color: tokens.colorNeutralForeground1,
+  searchCompactDark: {
+    backgroundColor: tokens.colorNeutralBackground2,
+    ...shorthands.border(
+      tokens.strokeWidthThin,
+      'solid',
+      tokens.colorNeutralStroke2
+    ),
+    color: tokens.colorNeutralForeground2,
     ':hover': {
       backgroundColor: tokens.colorNeutralBackground1Hover,
       ...shorthands.borderColor(tokens.colorBrandStroke1),
+      color: tokens.colorNeutralForeground1,
+      boxShadow: tokens.shadow2,
+    },
+  },
+  searchCompactLabel: {
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightRegular,
+    display: 'none',
+    '@media (min-width: 640px)': {
+      display: 'inline',
+    },
+  },
+  searchKbdBadge: {
+    display: 'none',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontFamily: tokens.fontFamilyMonospace,
+    ...shorthands.padding(tokens.spacingVerticalXXS, tokens.spacingHorizontalXS),
+    ...shorthands.borderRadius(tokens.borderRadiusSmall),
+    fontSize: tokens.fontSizeBase100,
+    lineHeight: tokens.lineHeightBase100,
+    fontWeight: tokens.fontWeightSemibold,
+    flexShrink: 0,
+    '@media (min-width: 640px)': {
+      display: 'inline-flex',
+    },
+  },
+  searchKbdDark: {
+    backgroundColor: tokens.colorNeutralBackground1,
+    color: tokens.colorNeutralForeground3,
+    ...shorthands.border(
+      tokens.strokeWidthThin,
+      'solid',
+      tokens.colorNeutralStroke2
+    ),
+  },
+  searchKbdLight: {
+    backgroundColor: `color-mix(in srgb, ${tokens.colorNeutralForegroundOnBrand} 20%, transparent)`,
+    color: tokens.colorNeutralForegroundOnBrand,
+    ...shorthands.border(
+      tokens.strokeWidthThin,
+      'solid',
+      `color-mix(in srgb, ${tokens.colorNeutralForegroundOnBrand} 35%, transparent)`
+    ),
+  },
+  dataBtn: {
+    width: '2.75rem',
+    height: '2.75rem',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: tokens.spacingHorizontalXS,
+    ...shorthands.padding('0'),
+    ...shorthands.borderRadius(tokens.borderRadiusMedium),
+    cursor: 'pointer',
+    userSelect: 'none',
+    touchAction: 'manipulation',
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightMedium,
+    boxSizing: 'border-box',
+    flexShrink: 0,
+    transitionProperty: 'background-color, border-color, color, box-shadow',
+    transitionDuration: tokens.durationFast,
+    transitionTimingFunction: tokens.curveEasyEase,
+    '@media (min-width: 640px)': {
+      width: 'auto',
+      ...shorthands.padding('0', tokens.spacingHorizontalS),
+    },
+    '@media (min-width: 900px)': {
+      height: '2rem',
+    },
+    ':focus-visible': {
+      outlineWidth: tokens.strokeWidthThin,
+      outlineStyle: 'solid',
+      outlineColor: tokens.colorStrokeFocus2,
+      outlineOffset: tokens.strokeWidthThick,
+    },
+  },
+  dataBtnLight: {
+    backgroundColor: `color-mix(in srgb, ${tokens.colorNeutralForegroundOnBrand} 15%, transparent)`,
+    ...shorthands.border(
+      tokens.strokeWidthThin,
+      'solid',
+      `color-mix(in srgb, ${tokens.colorNeutralForegroundOnBrand} 30%, transparent)`
+    ),
+    color: tokens.colorNeutralForegroundOnBrand,
+    ':hover': {
+      backgroundColor: `color-mix(in srgb, ${tokens.colorNeutralForegroundOnBrand} 25%, transparent)`,
+      ...shorthands.borderColor(
+        `color-mix(in srgb, ${tokens.colorNeutralForegroundOnBrand} 50%, transparent)`
+      ),
+      boxShadow: tokens.shadow2,
+    },
+  },
+  dataBtnDark: {
+    backgroundColor: tokens.colorNeutralBackground2,
+    ...shorthands.border(
+      tokens.strokeWidthThin,
+      'solid',
+      tokens.colorNeutralStroke2
+    ),
+    color: tokens.colorNeutralForeground2,
+    ':hover': {
+      backgroundColor: tokens.colorNeutralBackground1Hover,
+      ...shorthands.borderColor(tokens.colorBrandStroke1),
+      color: tokens.colorNeutralForeground1,
+      boxShadow: tokens.shadow2,
     },
   },
   dataBtnLabel: {
     display: 'none',
-    '@media (min-width: 480px)': {
+    '@media (min-width: 640px)': {
       display: 'inline',
     },
   },
 });
 
 /**
- * Determines the current page title for the header brand area.
- * Matches app.atozazure.com pattern (e.g. atozazure | Dashboard).
- */
-const getPageTitle = (pathname) => {
-  if (pathname === '/') return 'Dashboard';
-  if (pathname.startsWith('/career-paths')) return 'Career Paths';
-  if (pathname.startsWith('/applied-skills')) return 'Applied Skills';
-  if (pathname.startsWith('/path/')) {
-    const pathId = pathname.replace('/path/', '').split('/')[0];
-    const foundPath = certificationPaths.find((p) => p.id === pathId);
-    return foundPath ? foundPath.shortName || foundPath.name : 'Path Map';
-  }
-  return 'Skills Navigator';
-};
-
-/**
  * Header Component
  *
- * Displays the top navigation bar matching the atozazure governance toolkit design (app.atozazure.com).
- * Built with @fluentui/react-components and makeStyles.
+ * Unified Fluent 2 sticky top header bar matching atozazure-web chrome,
+ * while preserving the mobile sidebar toggle and Data & Preferences action.
  *
  * @param {Object} props
  * @param {Function} props.onToggleSidebar - Callback to toggle sidebar state
@@ -355,29 +398,31 @@ export default function Header({
   onOpenCommandPalette,
   onOpenDataModal,
 }) {
+  const { isDarkMode } = useTheme();
   const styles = useStyles();
-  const { isDark } = useTheme();
-  const location = useLocation();
-  const pageTitle = getPageTitle(location.pathname);
-  const isMac =
-    typeof navigator !== 'undefined' &&
-    /Mac|iPod|iPhone|iPad/.test(navigator.platform);
+
+  const isMac = useMemo(() => {
+    return (
+      typeof navigator !== 'undefined' &&
+      navigator.platform?.toUpperCase().includes('MAC')
+    );
+  }, []);
 
   return (
     <header
-      className={mergeClasses(
-        styles.header,
-        isDark ? styles.headerDark : styles.headerLight
-      )}
       id="app-header"
+      className={mergeClasses(
+        styles.headerBase,
+        isDarkMode ? styles.headerDark : styles.headerLight
+      )}
     >
-      {/* Left section: Sidebar toggle & Brand link */}
-      <div className={styles.left}>
+      {/* Left Section: Sidebar toggle (mobile/tablet) + Brand Icon & Title */}
+      <div className={styles.headerLeftGroup}>
         <button
           type="button"
           className={mergeClasses(
             styles.menuBtn,
-            isDark ? styles.menuBtnDark : styles.menuBtnLight
+            isDarkMode ? styles.menuBtnDark : styles.menuBtnLight
           )}
           onClick={onToggleSidebar}
           aria-label="Toggle sidebar"
@@ -385,85 +430,75 @@ export default function Header({
         >
           <LineHorizontal320Regular />
         </button>
-        <div className={styles.brand} id="brand-link">
-          <a
-            href="https://atozazure.com"
-            className={styles.brandPrefix}
-            title="atozazure"
-          >
-            atozazure
-          </a>
-          <span className={styles.brandDivider}>|</span>
+
+        <div className={styles.brandContainer}>
           <Link
             to="/"
-            className={styles.brandTitle}
-            title={pageTitle}
+            id="brand-link"
+            className={mergeClasses(
+              styles.brandLink,
+              isDarkMode ? styles.brandLinkDark : styles.brandLinkLight
+            )}
+            aria-label="Go to homepage"
           >
-            {pageTitle}
+            <img
+              src="/atozazure-favicon-192x192.png"
+              alt=""
+              aria-hidden="true"
+              width="32"
+              height="32"
+              decoding="async"
+              className={mergeClasses(
+                styles.brandIcon,
+                isDarkMode ? styles.brandIconDark : styles.brandIconLight
+              )}
+            />
+            <span>atozazure</span>
           </Link>
         </div>
       </div>
 
-      {/* Center section: Command Palette Search Trigger */}
-      <div className={styles.center}>
+      {/* Right Section: Command Palette Trigger + Data Button + ThemeToggle */}
+      <div className={styles.headerRightGroup}>
         <button
           type="button"
+          id="header-search-trigger"
           className={mergeClasses(
-            styles.searchTrigger,
-            isDark ? styles.searchTriggerDark : styles.searchTriggerLight
+            styles.searchCompactBtn,
+            isDarkMode ? styles.searchCompactDark : styles.searchCompactLight
           )}
           onClick={onOpenCommandPalette}
           aria-label="Search or open command palette"
           title={
             isMac
-              ? 'Search certifications, roles, skills & actions (⌘K or /)'
-              : 'Search certifications, roles, skills & actions (Ctrl+K or /)'
+              ? 'Search or jump to... (⌘K)'
+              : 'Search or jump to... (Ctrl+K)'
           }
-          id="header-search-trigger"
         >
-          <div className={styles.searchTriggerLeft}>
-            <Search16Regular className={styles.searchTriggerIcon} />
-            <span className={styles.searchTriggerPlaceholder}>
-              Search or jump to...
+          <div className={styles.searchLeft}>
+            <span className={styles.searchIconMobile} aria-hidden="true">
+              <Search20Regular />
             </span>
+            <span className={styles.searchIconDesktop} aria-hidden="true">
+              <Search16Regular />
+            </span>
+            <span className={styles.searchCompactLabel}>Search</span>
           </div>
-          <span
+          <kbd
             className={mergeClasses(
-              styles.searchTriggerKbd,
-              isDark
-                ? styles.searchTriggerKbdDark
-                : styles.searchTriggerKbdLight
+              styles.searchKbdBadge,
+              isDarkMode ? styles.searchKbdDark : styles.searchKbdLight
             )}
           >
             {isMac ? '⌘K' : 'Ctrl K'}
-          </span>
-        </button>
-      </div>
-
-      {/* Right section: Mobile search button, Data preferences & Theme toggle */}
-      <div className={styles.right}>
-        <button
-          type="button"
-          className={mergeClasses(
-            styles.mobileSearchBtn,
-            isDark ? styles.mobileSearchBtnDark : styles.mobileSearchBtnLight
-          )}
-          onClick={onOpenCommandPalette}
-          aria-label="Search certifications"
-          title={
-            isMac
-              ? 'Search certifications (⌘K or /)'
-              : 'Search certifications (Ctrl+K or /)'
-          }
-        >
-          <Search20Regular />
+          </kbd>
         </button>
 
         <button
           type="button"
           className={mergeClasses(
             styles.dataBtn,
-            isDark ? styles.dataBtnDark : styles.dataBtnLight
+            isDarkMode ? styles.dataBtnDark : styles.dataBtnLight
           )}
           onClick={onOpenDataModal}
           aria-label="Data & preferences"
@@ -473,6 +508,7 @@ export default function Header({
           <span className={styles.dataBtnLabel}>Data</span>
         </button>
 
+        {/* Visible at all viewport widths (no mobile nav drawer) */}
         <ThemeToggle />
       </div>
     </header>

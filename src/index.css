@@ -281,7 +281,7 @@
   --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* ── Layout ── */
-  --header-height: 48px;
+  --header-height: 3.5rem;
   --sidebar-width: 280px;
   --sidebar-collapsed: 64px;
   --content-max-width: 1400px;
@@ -680,6 +680,34 @@ input, textarea, select {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
   border-radius: var(--radius-md);
+}
+
+/* ---------- Theme View Transition ---------- */
+html.theme-transitioning::view-transition-old(root),
+html.theme-transitioning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-transitioning::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.theme-transitioning::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-duration: 0ms !important;
+}
+
+@media (min-width: 900px) {
+  :root,
+  [data-theme="light"] {
+    --header-height: 3rem;
+  }
 }
 
 /* ---------- Reduced Motion Support ---------- */

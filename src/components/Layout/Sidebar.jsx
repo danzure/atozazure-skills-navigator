@@ -38,7 +38,7 @@ const useStyles = makeStyles({
   },
   sidebar: {
     position: 'fixed',
-    top: '48px',
+    top: 'var(--header-height, 3rem)',
     left: 0,
     bottom: 0,
     backgroundColor: tokens.colorNeutralBackground1,

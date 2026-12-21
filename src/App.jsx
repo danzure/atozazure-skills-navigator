@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { LazyMotion, domAnimation, MotionConfig } from 'framer-motion';
 import {
   FluentProvider,
   makeStyles,
@@ -33,12 +34,12 @@ const useStyles = makeStyles({
   appBody: {
     display: 'flex',
     flexGrow: 1,
-    paddingTop: 'var(--header-height, 48px)',
+    minHeight: 0,
   },
   appContent: {
     flexGrow: 1,
     marginLeft: 'var(--sidebar-width, 280px)',
-    height: 'calc(100vh - var(--header-height, 48px))',
+    height: '100%',
     overflowY: 'auto',
     overflowX: 'hidden',
     transitionProperty: 'margin-left',
@@ -242,19 +243,23 @@ function AppLayout() {
  */
 function App() {
   return (
-    <BrowserRouter>
-      <ThemeProvider>
-        <ThemedFluentProvider>
-          <CurrencyProvider>
-            <ProgressProvider>
-              <ToastProvider>
-                <AppLayout />
-              </ToastProvider>
-            </ProgressProvider>
-          </CurrencyProvider>
-        </ThemedFluentProvider>
-      </ThemeProvider>
-    </BrowserRouter>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <ThemeProvider>
+            <ThemedFluentProvider>
+              <CurrencyProvider>
+                <ProgressProvider>
+                  <ToastProvider>
+                    <AppLayout />
+                  </ToastProvider>
+                </ProgressProvider>
+              </CurrencyProvider>
+            </ThemedFluentProvider>
+          </ThemeProvider>
+        </BrowserRouter>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 
