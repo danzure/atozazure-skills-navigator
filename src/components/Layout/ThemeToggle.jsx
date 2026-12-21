@@ -14,9 +14,8 @@ import {
   WeatherMoon16Regular,
   WeatherMoon16Filled,
 } from '@fluentui/react-icons';
-import { m } from 'framer-motion';
 import { useTheme } from '../../context/ThemeContext';
-import { motionDurations, motionCurves } from '../../theme/motion';
+import { MOTION_DURATION, MOTION_CURVE } from '../../theme/motion';
 
 const useStyles = makeStyles({
   track: {
@@ -136,22 +135,20 @@ const useStyles = makeStyles({
     alignItems: 'center',
     justifyContent: 'center',
     lineHeight: 0,
+    transitionProperty: 'transform',
+    transitionDuration: MOTION_DURATION.normal,
+    transitionTimingFunction: MOTION_CURVE.standard,
   },
 });
 
-const iconTransition = {
-  duration: motionDurations.normal,
-  ease: motionCurves.decelerateMax,
-};
-
-function getIconAnimate(id, isSelected) {
+function getIconTransform(id, isSelected) {
   if (id === 'light') {
-    return { rotate: isSelected ? 0 : -20, scale: isSelected ? 1 : 0.94 };
+    return isSelected ? 'rotate(0deg) scale(1)' : 'rotate(-20deg) scale(0.94)';
   }
   if (id === 'dark') {
-    return { rotate: isSelected ? 0 : 18, scale: isSelected ? 1 : 0.94 };
+    return isSelected ? 'rotate(0deg) scale(1)' : 'rotate(18deg) scale(0.94)';
   }
-  return { scale: isSelected ? 1 : 0.94 };
+  return isSelected ? 'scale(1)' : 'scale(0.94)';
 }
 
 /**
@@ -282,14 +279,12 @@ export default function ThemeToggle() {
                     : styles.segmentLightActive)
               )}
             >
-              <m.span
+              <span
                 className={styles.iconLayer}
-                initial={false}
-                animate={getIconAnimate(option.id, isSelected)}
-                transition={iconTransition}
+                style={{ transform: getIconTransform(option.id, isSelected) }}
               >
                 <IconComponent />
-              </m.span>
+              </span>
             </button>
           </Tooltip>
         );

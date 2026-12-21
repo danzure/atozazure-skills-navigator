@@ -14,24 +14,10 @@ export default defineConfig({
           if (
             id.includes('/node_modules/react/') ||
             id.includes('/node_modules/react-dom/') ||
-            id.includes('/node_modules/react-router/') ||
-            id.includes('/node_modules/react-router-dom/') ||
             id.includes('\\node_modules\\react\\') ||
-            id.includes('\\node_modules\\react-dom\\') ||
-            id.includes('\\node_modules\\react-router\\') ||
-            id.includes('\\node_modules\\react-router-dom\\')
+            id.includes('\\node_modules\\react-dom\\')
           ) {
             return 'vendor-core';
-          }
-
-          // React Flow and graph layout engine (used on /path/:pathId)
-          if (id.includes('@xyflow') || id.includes('dagre')) {
-            return 'vendor-flow';
-          }
-
-          // Drag and drop sorting kit (used on /career-paths)
-          if (id.includes('@dnd-kit')) {
-            return 'vendor-dnd';
           }
 
           // Fluent UI components
@@ -39,8 +25,8 @@ export default defineConfig({
             return 'vendor-fluent';
           }
 
-          // Fluent UI icons and product icons
-          if (id.includes('@fluentui') || id.includes('@iconify')) {
+          // Fluent UI icons
+          if (id.includes('@fluentui')) {
             return 'vendor-icons';
           }
         },

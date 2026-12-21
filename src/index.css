@@ -1,5 +1,5 @@
 /* ============================================
-   MS Certification Path Tracker — Design System
+   atozazure — Site Closed Notice
    Microsoft Fluent 2 Design Language
    Light + Dark Theme Support
    ============================================ */
@@ -18,288 +18,39 @@
   font-display: swap;
 }
 
-/* ---------- Fluent 2 Design Tokens ---------- */
+/* ---------- Core Design Tokens ---------- */
 
 /* LIGHT THEME (default) */
 :root,
 [data-theme="light"] {
-  /* Typography — Segoe UI is Microsoft's brand typeface */
   --font-primary: 'Segoe UI Variable Text', 'Segoe UI Variable Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, system-ui, sans-serif;
   --font-mono: 'Cascadia Code', 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
 
-  /* Fluent 2 Type Ramp */
-  --fs-caption2: 0.625rem;   /* 10px */
-  --fs-caption1: 0.75rem;    /* 12px */
-  --fs-body1: 0.875rem;      /* 14px */
-  --fs-body2: 1rem;          /* 16px */
-  --fs-subtitle2: 1.125rem;  /* 18px */
-  --fs-subtitle1: 1.25rem;   /* 20px */
-  --fs-title3: 1.5rem;       /* 24px */
-  --fs-title2: 1.75rem;      /* 28px */
-  --fs-title1: 2rem;         /* 32px */
-  --fs-hero: 2.5rem;         /* 40px */
-  --fs-display: 3rem;        /* 48px */
-
-  /* Fluent 2 Line Height Ramp */
-  --lh-caption2: 0.875rem;   /* 14px (1.4) */
-  --lh-caption1: 1rem;       /* 16px (1.33) */
-  --lh-body1: 1.25rem;       /* 20px (1.43) */
-  --lh-body2: 1.375rem;      /* 22px (1.38) */
-  --lh-subtitle2: 1.5rem;    /* 24px (1.33) */
-  --lh-subtitle1: 1.75rem;   /* 28px (1.4) */
-  --lh-title3: 2rem;         /* 32px (1.33) */
-  --lh-title2: 2.25rem;      /* 36px (1.28) */
-  --lh-title1: 2.5rem;       /* 40px (1.25) */
-  --lh-hero: 3.25rem;        /* 52px (1.3) */
-  --lh-display: 4rem;        /* 64px (1.33) */
-
-  /* Aliases for backward compat */
-  --fs-xs: var(--fs-caption2);
-  --fs-sm: var(--fs-caption1);
-  --fs-base: var(--fs-body1);
-  --fs-md: var(--fs-body2);
-  --fs-lg: var(--fs-subtitle2);
-  --fs-xl: var(--fs-subtitle1);
-  --fs-2xl: var(--fs-title3);
-  --fs-3xl: var(--fs-title2);
-  --fs-4xl: var(--fs-title1);
-  --fs-5xl: var(--fs-hero);
-
-  --fw-regular: 400;
-  --fw-medium: 500;
-  --fw-semibold: 600;
-  --fw-bold: 700;
-  --fw-extrabold: 700;
-
-  --lh-tight: 1.2;
-  --lh-normal: 1.5;
-  --lh-relaxed: 1.6;
-  --letter-spacing-tight: -0.02em;
-  --letter-spacing-normal: 0;
-  --letter-spacing-wide: 0.04em;
-
-  /* ── Fluent 2 Neutral Surfaces (Light) ── */
+  /* Neutral surfaces */
   --colorNeutralBackground1: #ffffff;
-  --colorNeutralBackground1Hover: #f5f5f5;
-  --colorNeutralBackground1Pressed: #e0e0e0;
-  --colorNeutralBackground1Selected: #ebebeb;
   --colorNeutralBackground2: #fafafa;
-  --colorNeutralBackground2Hover: #f0f0f0;
-  --colorNeutralBackground2Pressed: #ebebeb;
   --colorNeutralBackground3: #f5f5f5;
-  --colorNeutralBackground3Hover: #ebebeb;
-  --colorNeutralBackground4: #f0f0f0;
-  --colorNeutralBackground5: #e8e8e8;
-  --colorNeutralBackgroundHover: #f5f5f5;
-  --colorNeutralBackgroundActive: #ebebeb;
-  --colorNeutralBackgroundSelected: #ebebeb;
-  --colorSubtleBackgroundHover: rgba(0, 0, 0, 0.04);
-  --colorSubtleBackgroundActive: rgba(0, 0, 0, 0.06);
-  --colorSubtleBackgroundPressed: rgba(0, 0, 0, 0.07);
-
-  /* Semantic surface aliases */
   --bg-app: var(--colorNeutralBackground2);
-  --bg-surface-1: var(--colorNeutralBackground1);
-  --bg-surface-2: var(--colorNeutralBackground3);
-  --bg-surface-3: var(--colorNeutralBackground4);
-  --bg-surface-hover: var(--colorNeutralBackgroundHover);
-  --bg-surface-active: var(--colorNeutralBackgroundSelected);
-  --bg-card: var(--colorNeutralBackground1);
-  --bg-secondary: var(--colorNeutralBackground3);
-  --bg-hover: var(--colorSubtleBackgroundHover);
-  --bg-overlay: rgba(0, 0, 0, 0.4);
-  --bg-glass: rgba(255, 255, 255, 0.78);
 
-  /* ── Fluent 2 Text (Light) ── */
+  /* Text */
   --colorNeutralForeground1: #242424;
   --colorNeutralForeground2: #424242;
   --colorNeutralForeground3: #616161;
-  --colorNeutralForeground4: #707070;
-  --colorNeutralForegroundDisabled: #bdbdbd;
-
   --text-primary: var(--colorNeutralForeground1);
-  --text-secondary: var(--colorNeutralForeground2);
-  --text-tertiary: var(--colorNeutralForeground3);
-  --text-disabled: var(--colorNeutralForegroundDisabled);
-  --text-inverse: #ffffff;
 
-  /* ── Fluent 2 Borders (Light) ── */
+  /* Borders */
   --colorNeutralStroke1: #d1d1d1;
   --colorNeutralStroke2: #e0e0e0;
   --colorNeutralStroke3: #f0f0f0;
-  --colorNeutralStrokeAccessible: #616161;
-
-  --border-subtle: var(--colorNeutralStroke3);
-  --border-default: var(--colorNeutralStroke2);
-  --border-strong: var(--colorNeutralStroke1);
-  --border-color: var(--colorNeutralStroke2);
   --border-focus: #0f6cbd;
 
-  /* ── Fluent 2 Brand Colors ── */
-  --colorBrandBackground: #0f6cbd;
-  --colorBrandBackgroundHover: #115ea3;
-  --colorBrandBackgroundActive: #0c3b5e;
-  --colorBrandBackgroundPressed: #0c3b5e;
-  --colorBrandBackground2: #ebf3fc;
-  --colorBrandBackground2Hover: #cfe4fa;
-  --colorBrandBackground2Pressed: #96c6fa;
-  --colorBrandBackgroundInverted: #ffffff;
-  --colorBrandForeground1: #0f6cbd;
-  --colorBrandForeground2: #115ea3;
-  --colorBrandForegroundInverted: #ffffff;
-  --colorBrandStroke1: #0f6cbd;
-  --colorBrandStroke2: #ebf3fc;
-
-  /* ── Header Button Tokens (Fluent 2 on Brand Bar) ── */
-  --header-btn-bg: rgba(255, 255, 255, 0.15);
-  --header-btn-bg-hover: rgba(255, 255, 255, 0.24);
-  --header-btn-bg-pressed: rgba(255, 255, 255, 0.3);
-  --header-btn-stroke: rgba(255, 255, 255, 0.25);
-  --header-btn-stroke-hover: rgba(255, 255, 255, 0.35);
-  --header-btn-color: #ffffff;
-  --header-btn-focus-outline: #ffffff;
-
-  /* ── Path Map Colors ── */
-  --line-azure: #0078D4;
-  --line-ai: #1E3A8A;
-  --line-data: #118D57;
-  --line-security: #dc2626;
-  --line-m365: #ea580c;
-  --line-power: #742774;
-  --line-dynamics: #4B0082;
-  --line-devops: #005EAD;
-  --line-github: #24292F;
-  --line-agentic: #e11d48;
-  --line-retired: #6B7280;
-
-  /* Path Map Glow */
-  --glow-azure: color-mix(in srgb, var(--line-azure) 12%, transparent);
-  --glow-ai: color-mix(in srgb, var(--line-ai) 12%, transparent);
-  --glow-data: color-mix(in srgb, var(--line-data) 12%, transparent);
-  --glow-security: color-mix(in srgb, var(--line-security) 12%, transparent);
-  --glow-m365: color-mix(in srgb, var(--line-m365) 12%, transparent);
-  --glow-power: color-mix(in srgb, var(--line-power) 12%, transparent);
-  --glow-dynamics: color-mix(in srgb, var(--line-dynamics) 12%, transparent);
-  --glow-devops: color-mix(in srgb, var(--line-devops) 12%, transparent);
-  --glow-github: color-mix(in srgb, var(--line-github) 12%, transparent);
-  --glow-agentic: color-mix(in srgb, var(--line-agentic) 12%, transparent);
-  --glow-retired: color-mix(in srgb, var(--line-retired) 12%, transparent);
-
-  /* ── Status Colors ── */
-  --status-not-started: var(--colorNeutralForeground3);
-  --status-in-progress: #c19c00;
-  --status-completed: #0e7a0d;
-  --status-retiring: #ca5010;
-
-  /* Badge colors (light-safe) */
-  --badge-fundamentals-bg: rgba(15, 108, 189, 0.08);
-  --badge-fundamentals-fg: #0f6cbd;
-  --badge-fundamentals-border: rgba(15, 108, 189, 0.3);
-  --badge-associate-bg: rgba(124, 58, 237, 0.08);
-  --badge-associate-fg: #7c3aed;
-  --badge-associate-border: rgba(124, 58, 237, 0.3);
-  --badge-expert-bg: rgba(193, 156, 0, 0.08);
-  --badge-expert-fg: #986f0b;
-  --badge-expert-border: rgba(193, 156, 0, 0.3);
-  --badge-retiring-bg: rgba(202, 80, 16, 0.08);
-  --badge-retiring-fg: #ca5010;
-  --badge-retiring-border: rgba(202, 80, 16, 0.3);
-  --badge-completed-bg: rgba(14, 122, 13, 0.08);
-  --badge-completed-fg: #0e7a0d;
-  --badge-completed-border: rgba(14, 122, 13, 0.3);
-  --badge-inprogress-bg: rgba(193, 156, 0, 0.08);
-  --badge-inprogress-fg: #986f0b;
-  --badge-inprogress-border: rgba(193, 156, 0, 0.3);
-  --badge-new-bg: rgba(225, 29, 72, 0.08);
-  --badge-new-fg: #e11d48;
-  --badge-new-border: rgba(225, 29, 72, 0.3);
-  --badge-updated-bg: rgba(2, 132, 199, 0.08);
-  --badge-updated-fg: #0284c7;
-  --badge-updated-border: rgba(2, 132, 199, 0.3);
-  --badge-beta-bg: rgba(13, 148, 136, 0.08);
-  --badge-beta-fg: #0d9488;
-  --badge-beta-border: rgba(13, 148, 136, 0.3);
-  --badge-technical-bg: rgba(2, 132, 199, 0.08);
-  --badge-technical-fg: #0284c7;
-  --badge-technical-border: rgba(2, 132, 199, 0.3);
-  --badge-business-bg: rgba(147, 51, 234, 0.08);
-  --badge-business-fg: #9333ea;
-  --badge-business-border: rgba(147, 51, 234, 0.3);
-
-
-  /* ── Fluent 2 Shadows (Light) ── */
-  --shadow-2: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14);
-  --shadow-4: 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14);
-  --shadow-8: 0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14);
-  --shadow-16: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14);
-  --shadow-28: 0 0 8px rgba(0, 0, 0, 0.12), 0 14px 28px rgba(0, 0, 0, 0.18);
-  --shadow-64: 0 0 8px rgba(0, 0, 0, 0.12), 0 32px 64px rgba(0, 0, 0, 0.22);
-
-  /* Aliases */
-  --shadow-sm: var(--shadow-2);
-  --shadow-md: var(--shadow-4);
-  --shadow-lg: var(--shadow-8);
-  --shadow-xl: var(--shadow-16);
-
-  /* ── Spacing (Fluent 2 Base-4) ── */
-  --space-1: 0.25rem;    /* 4px */
-  --space-2: 0.5rem;     /* 8px */
-  --space-3: 0.75rem;    /* 12px */
-  --space-4: 1rem;       /* 16px */
-  --space-5: 1.25rem;    /* 20px */
-  --space-6: 1.5rem;     /* 24px */
-  --space-8: 2rem;       /* 32px */
-  --space-10: 2.5rem;    /* 40px */
-  --space-12: 3rem;      /* 48px */
-  --space-16: 4rem;      /* 64px */
-  --space-20: 5rem;      /* 80px */
-
-  /* ── Fluent 2 Corner Radii ── */
-  --radius-none: 0;
-  --radius-sm: 2px;
+  /* Radii */
   --radius-md: 4px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
   --radius-full: 9999px;
 
-  /* ── Transitions (Fluent Motion) ── */
-  --duration-ultra-fast: 50ms;
-  --duration-faster: 100ms;
-  --duration-fast: 150ms;
-  --duration-normal: 200ms;
-  --duration-gentle: 250ms;
+  /* Motion */
   --duration-slow: 300ms;
-  --duration-slower: 400ms;
-  --curve-decelerate: cubic-bezier(0, 0, 0, 1);
-  --curve-accelerate: cubic-bezier(1, 0, 1, 1);
   --curve-easy-ease: cubic-bezier(0.33, 0, 0.67, 1);
-
-  --transition-fast: var(--duration-fast) var(--curve-easy-ease);
-  --transition-base: var(--duration-normal) var(--curve-decelerate);
-  --transition-slow: var(--duration-slower) var(--curve-decelerate);
-  --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  /* ── Layout ── */
-  --header-height: 3.5rem;
-  --sidebar-width: 280px;
-  --sidebar-collapsed: 64px;
-  --content-max-width: 1400px;
-
-  /* ── Z-index ── */
-  --z-base: 0;
-  --z-dropdown: 100;
-  --z-sidebar: 200;
-  --z-header: 300;
-  --z-overlay: 400;
-  --z-modal: 500;
-  --z-toast: 600;
-
-  /* Safe Area Insets (Mobile & Notches) */
-  --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-right: env(safe-area-inset-right, 0px);
-  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-area-left: env(safe-area-inset-left, 0px);
 
   /* Scrollbar */
   --scrollbar-thumb: rgba(0, 0, 0, 0.2);
@@ -310,164 +61,21 @@
 [data-theme="dark"] {
   /* Neutral surfaces */
   --colorNeutralBackground1: #292929;
-  --colorNeutralBackground1Hover: #383838;
-  --colorNeutralBackground1Pressed: #242424;
-  --colorNeutralBackground1Selected: #383838;
   --colorNeutralBackground2: #1f1f1f;
-  --colorNeutralBackground2Hover: #2e2e2e;
-  --colorNeutralBackground2Pressed: #1a1a1a;
   --colorNeutralBackground3: #141414;
-  --colorNeutralBackground3Hover: #242424;
-  --colorNeutralBackground4: #0a0a0a;
-  --colorNeutralBackground5: #000000;
-  --colorNeutralBackgroundHover: #383838;
-  --colorNeutralBackgroundActive: #3d3d3d;
-  --colorNeutralBackgroundSelected: #383838;
-  --colorSubtleBackgroundHover: rgba(255, 255, 255, 0.06);
-  --colorSubtleBackgroundActive: rgba(255, 255, 255, 0.08);
-  --colorSubtleBackgroundPressed: rgba(255, 255, 255, 0.09);
-
   --bg-app: var(--colorNeutralBackground3);
-  --bg-surface-1: var(--colorNeutralBackground1);
-  --bg-surface-2: var(--colorNeutralBackground2);
-  --bg-surface-3: #333333;
-  --bg-surface-hover: var(--colorNeutralBackgroundHover);
-  --bg-surface-active: var(--colorNeutralBackgroundSelected);
-  --bg-card: var(--colorNeutralBackground1);
-  --bg-secondary: var(--colorNeutralBackground2);
-  --bg-hover: var(--colorSubtleBackgroundHover);
-  --bg-overlay: rgba(0, 0, 0, 0.6);
-  --bg-glass: rgba(31, 31, 31, 0.82);
 
   /* Text */
   --colorNeutralForeground1: #ffffff;
   --colorNeutralForeground2: #d6d6d6;
   --colorNeutralForeground3: #adadad;
-  --colorNeutralForeground4: #8a8a8a;
-  --colorNeutralForegroundDisabled: #5c5c5c;
-
   --text-primary: var(--colorNeutralForeground1);
-  --text-secondary: var(--colorNeutralForeground2);
-  --text-tertiary: var(--colorNeutralForeground3);
-  --text-disabled: var(--colorNeutralForegroundDisabled);
-  --text-inverse: #242424;
 
   /* Borders */
   --colorNeutralStroke1: #5c5c5c;
   --colorNeutralStroke2: #404040;
   --colorNeutralStroke3: #333333;
-  --colorNeutralStrokeAccessible: #adadad;
-
-  --border-subtle: var(--colorNeutralStroke3);
-  --border-default: var(--colorNeutralStroke2);
-  --border-strong: var(--colorNeutralStroke1);
-  --border-color: var(--colorNeutralStroke2);
   --border-focus: #479ef5;
-
-  /* Brand */
-  --colorBrandBackground: #479ef5;
-  --colorBrandBackgroundHover: #62abf5;
-  --colorBrandBackgroundActive: #2886de;
-  --colorBrandBackgroundPressed: #2886de;
-  --colorBrandBackground2: #082338;
-  --colorBrandBackground2Hover: #0c314f;
-  --colorBrandBackground2Pressed: #061c2e;
-  --colorBrandBackgroundInverted: #0f6cbd;
-  --colorBrandForeground1: #479ef5;
-  --colorBrandForeground2: #62abf5;
-  --colorBrandForegroundInverted: #ffffff;
-  --colorBrandStroke1: #479ef5;
-  --colorBrandStroke2: #082338;
-
-  /* ── Header Button Tokens (Fluent 2 in Dark Bar) ── */
-  --header-btn-bg: var(--colorNeutralBackground3);
-  --header-btn-bg-hover: var(--colorSubtleBackgroundHover);
-  --header-btn-bg-pressed: var(--colorSubtleBackgroundPressed);
-  --header-btn-stroke: var(--colorNeutralStroke2);
-  --header-btn-stroke-hover: var(--colorNeutralStroke1);
-  --header-btn-color: var(--colorNeutralForeground1);
-  --header-btn-focus-outline: var(--border-focus);
-
-  /* Path Map Colors (brighter for dark bg) */
-  --line-azure: #2899F5;
-  --line-ai: #3B82F6;
-  --line-data: #20B376;
-  --line-security: #ef4444;
-  --line-m365: #fb923c;
-  --line-power: #A54EA5;
-  --line-dynamics: #818CF8;
-  --line-devops: #2899F5;
-  --line-github: #F0F6FC;
-  --line-agentic: #fb7185;
-  --line-retired: #9CA3AF;
-
-  /* Glow */
-  --glow-azure: color-mix(in srgb, var(--line-azure) 15%, transparent);
-  --glow-ai: color-mix(in srgb, var(--line-ai) 15%, transparent);
-  --glow-data: color-mix(in srgb, var(--line-data) 15%, transparent);
-  --glow-security: color-mix(in srgb, var(--line-security) 15%, transparent);
-  --glow-m365: color-mix(in srgb, var(--line-m365) 15%, transparent);
-  --glow-power: color-mix(in srgb, var(--line-power) 15%, transparent);
-  --glow-dynamics: color-mix(in srgb, var(--line-dynamics) 15%, transparent);
-  --glow-devops: color-mix(in srgb, var(--line-devops) 15%, transparent);
-  --glow-github: color-mix(in srgb, var(--line-github) 15%, transparent);
-  --glow-agentic: color-mix(in srgb, var(--line-agentic) 15%, transparent);
-  --glow-retired: color-mix(in srgb, var(--line-retired) 15%, transparent);
-
-  /* Status */
-  --status-not-started: var(--colorNeutralForeground3);
-  --status-in-progress: #fbbf24;
-  --status-completed: #34d399;
-  --status-retiring: #fb923c;
-
-  /* Badges */
-  --badge-fundamentals-bg: rgba(71, 158, 245, 0.12);
-  --badge-fundamentals-fg: #479ef5;
-  --badge-fundamentals-border: rgba(71, 158, 245, 0.3);
-  --badge-associate-bg: rgba(167, 139, 250, 0.12);
-  --badge-associate-fg: #a78bfa;
-  --badge-associate-border: rgba(167, 139, 250, 0.3);
-  --badge-expert-bg: rgba(251, 191, 36, 0.12);
-  --badge-expert-fg: #fbbf24;
-  --badge-expert-border: rgba(251, 191, 36, 0.3);
-  --badge-retiring-bg: rgba(251, 146, 60, 0.12);
-  --badge-retiring-fg: #fb923c;
-  --badge-retiring-border: rgba(251, 146, 60, 0.3);
-  --badge-completed-bg: rgba(52, 211, 153, 0.12);
-  --badge-completed-fg: #34d399;
-  --badge-completed-border: rgba(52, 211, 153, 0.3);
-  --badge-inprogress-bg: rgba(251, 191, 36, 0.12);
-  --badge-inprogress-fg: #fbbf24;
-  --badge-inprogress-border: rgba(251, 191, 36, 0.3);
-  --badge-new-bg: rgba(251, 113, 133, 0.12);
-  --badge-new-fg: #fb7185;
-  --badge-new-border: rgba(251, 113, 133, 0.3);
-  --badge-updated-bg: rgba(56, 189, 248, 0.12);
-  --badge-updated-fg: #38bdf8;
-  --badge-updated-border: rgba(56, 189, 248, 0.3);
-  --badge-beta-bg: rgba(45, 212, 191, 0.12);
-  --badge-beta-fg: #2dd4bf;
-  --badge-beta-border: rgba(45, 212, 191, 0.3);
-  --badge-technical-bg: rgba(56, 189, 248, 0.15);
-  --badge-technical-fg: #38bdf8;
-  --badge-technical-border: rgba(56, 189, 248, 0.35);
-  --badge-business-bg: rgba(192, 132, 252, 0.15);
-  --badge-business-fg: #c084fc;
-  --badge-business-border: rgba(192, 132, 252, 0.35);
-
-
-  /* Shadows (dark) */
-  --shadow-2: 0 0 2px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.28);
-  --shadow-4: 0 0 2px rgba(0, 0, 0, 0.24), 0 2px 4px rgba(0, 0, 0, 0.28);
-  --shadow-8: 0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28);
-  --shadow-16: 0 0 2px rgba(0, 0, 0, 0.24), 0 8px 16px rgba(0, 0, 0, 0.28);
-  --shadow-28: 0 0 8px rgba(0, 0, 0, 0.24), 0 14px 28px rgba(0, 0, 0, 0.36);
-  --shadow-64: 0 0 8px rgba(0, 0, 0, 0.24), 0 32px 64px rgba(0, 0, 0, 0.44);
-
-  --shadow-sm: var(--shadow-2);
-  --shadow-md: var(--shadow-4);
-  --shadow-lg: var(--shadow-8);
-  --shadow-xl: var(--shadow-16);
 
   /* Scrollbar */
   --scrollbar-thumb: rgba(255, 255, 255, 0.2);
@@ -490,24 +98,23 @@ html {
 
 body {
   font-family: var(--font-primary);
-  font-size: var(--fs-base);
-  font-weight: var(--fw-regular);
-  line-height: var(--lh-normal);
+  font-size: 0.875rem;
+  line-height: 1.5;
   color: var(--text-primary);
   background-color: var(--bg-app);
-  overflow: hidden;
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-y: auto;
   transition: background-color var(--duration-slow) var(--curve-easy-ease),
               color var(--duration-slow) var(--curve-easy-ease);
 }
 
 #root {
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 a {
@@ -527,107 +134,9 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-ul, ol {
-  list-style: none;
-}
-
 img {
   max-width: 100%;
   display: block;
-}
-
-input, textarea, select {
-  font-family: inherit;
-  font-size: inherit;
-  color: inherit;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* ---------- Fluent 2 Standard Typography Utilities ---------- */
-.f2-caption2 {
-  font-size: var(--fs-caption2);
-  line-height: var(--lh-caption2);
-  font-weight: var(--fw-regular);
-}
-.f2-caption2-strong {
-  font-size: var(--fs-caption2);
-  line-height: var(--lh-caption2);
-  font-weight: var(--fw-semibold);
-}
-.f2-caption1 {
-  font-size: var(--fs-caption1);
-  line-height: var(--lh-caption1);
-  font-weight: var(--fw-regular);
-}
-.f2-caption1-strong {
-  font-size: var(--fs-caption1);
-  line-height: var(--lh-caption1);
-  font-weight: var(--fw-semibold);
-}
-.f2-body1 {
-  font-size: var(--fs-body1);
-  line-height: var(--lh-body1);
-  font-weight: var(--fw-regular);
-}
-.f2-body1-strong {
-  font-size: var(--fs-body1);
-  line-height: var(--lh-body1);
-  font-weight: var(--fw-semibold);
-}
-.f2-body2 {
-  font-size: var(--fs-body2);
-  line-height: var(--lh-body2);
-  font-weight: var(--fw-regular);
-}
-.f2-body2-strong {
-  font-size: var(--fs-body2);
-  line-height: var(--lh-body2);
-  font-weight: var(--fw-semibold);
-}
-.f2-subtitle2 {
-  font-size: var(--fs-subtitle2);
-  line-height: var(--lh-subtitle2);
-  font-weight: var(--fw-semibold);
-}
-.f2-subtitle1 {
-  font-size: var(--fs-subtitle1);
-  line-height: var(--lh-subtitle1);
-  font-weight: var(--fw-semibold);
-}
-.f2-title3 {
-  font-size: var(--fs-title3);
-  line-height: var(--lh-title3);
-  font-weight: var(--fw-semibold);
-}
-.f2-title2 {
-  font-size: var(--fs-title2);
-  line-height: var(--lh-title2);
-  font-weight: var(--fw-semibold);
-}
-.f2-title1 {
-  font-size: var(--fs-title1);
-  line-height: var(--lh-title1);
-  font-weight: var(--fw-bold);
-}
-.f2-hero {
-  font-size: var(--fs-hero);
-  line-height: var(--lh-hero);
-  font-weight: var(--fw-bold);
-}
-.f2-display {
-  font-size: var(--fs-display);
-  line-height: var(--lh-display);
-  font-weight: var(--fw-bold);
-}
-
-/* Touch and mobile device optimizations: hide desktop-only shortcut hints */
-@media (max-width: 768px), (pointer: coarse) {
-  .search-bar__shortcut,
-  .cert-detail__shortcut-hint,
-  .cert-detail__title-shortcut {
-    display: none !important;
-  }
 }
 
 /* ---------- Scrollbar ---------- */
@@ -647,32 +156,6 @@ input, textarea, select {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
   background-clip: content-box;
-}
-
-/* ---------- Utility Classes ---------- */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.glass {
-  background: var(--bg-glass);
-  backdrop-filter: blur(20px) saturate(1.2);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
-  border: 1px solid var(--border-subtle);
-}
-
-.truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* ---------- Fluent Focus Visible ---------- */
@@ -701,13 +184,6 @@ html.theme-transitioning *,
 html.theme-transitioning *::before,
 html.theme-transitioning *::after {
   transition-duration: 0ms !important;
-}
-
-@media (min-width: 900px) {
-  :root,
-  [data-theme="light"] {
-    --header-height: 3rem;
-  }
 }
 
 /* ---------- Reduced Motion Support ---------- */
