@@ -150,7 +150,7 @@ export const certificationPaths = [
         branch: 'specialty-sap',
         description: 'Demonstrate planning, migration, and operation of an SAP solution on Microsoft Azure while you leverage Azure resources.',
         prerequisites: [],
-        recommendedPrereqs: ['az-104'],
+        recommendedPrereqs: [],
         learnUrl: 'https://learn.microsoft.com/en-us/credentials/certifications/exams/az-120/',
         retirementDate: null,
         skillsMeasured: [

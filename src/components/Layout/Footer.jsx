@@ -16,6 +16,8 @@ import {
 import { certificationPaths, PILLARS } from '../../data/certificationPaths';
 import { getAllAppliedSkills } from '../../data/appliedSkills';
 import { useProgressContext } from '../../context/ProgressContext';
+import { getScrollBehavior } from '../../theme/motion';
+import { version as appVersion } from '../../../package.json';
 
 const useStyles = makeStyles({
   footer: {
@@ -154,7 +156,7 @@ const useStyles = makeStyles({
     fontWeight: tokens.fontWeightSemibold,
     cursor: 'pointer',
     boxShadow: tokens.shadow2,
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, color, box-shadow, transform',
     transitionDuration: tokens.durationFast,
     transitionTimingFunction: tokens.curveEasyEase,
     width: 'fit-content',
@@ -265,11 +267,12 @@ export default function Footer() {
   }, [getOverallProgress]);
 
   const handleScrollToTop = () => {
+    const behavior = getScrollBehavior();
     const mainContent = document.getElementById('main-content');
     if (mainContent) {
-      mainContent.scrollTo({ top: 0, behavior: 'smooth' });
+      mainContent.scrollTo({ top: 0, behavior });
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior });
     }
   };
 
@@ -437,7 +440,7 @@ export default function Footer() {
 
           <div className={styles.bottomRight}>
             <span>Fluent 2 &bull; React 19</span>
-            <span className={styles.versionTag}>v1.22.0</span>
+            <span className={styles.versionTag}>v{appVersion}</span>
           </div>
         </div>
       </div>

@@ -281,7 +281,7 @@
   --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* ── Layout ── */
-  --header-height: 48px;
+  --header-height: 3.5rem;
   --sidebar-width: 280px;
   --sidebar-collapsed: 64px;
   --content-max-width: 1400px;
@@ -649,115 +649,6 @@ input, textarea, select {
   background-clip: content-box;
 }
 
-/* ---------- Keyframe Animations ---------- */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInRight {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes slideInFromRight {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes slideInFromLeft {
-  from {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-@keyframes cert-nodePulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 var(--pulse-color, rgba(251, 191, 36, 0.4));
-  }
-  50% {
-    box-shadow: 0 0 0 8px var(--pulse-color, rgba(251, 191, 36, 0));
-  }
-}
-
-@keyframes glowPulse {
-  0%, 100% {
-    filter: drop-shadow(0 0 3px var(--glow-color, rgba(0, 120, 212, 0.3)));
-  }
-  50% {
-    filter: drop-shadow(0 0 10px var(--glow-color, rgba(0, 120, 212, 0.5)));
-  }
-}
-
-@keyframes drawLine {
-  from { stroke-dashoffset: var(--line-length, 1000); }
-  to { stroke-dashoffset: 0; }
-}
-
-@keyframes scaleIn {
-  from {
-    transform: scale(0.85);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
-@keyframes progressFill {
-  from { width: 0; }
-  to { width: var(--progress, 0%); }
-}
-
-@keyframes countUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 /* ---------- Utility Classes ---------- */
 .visually-hidden {
   position: absolute;
@@ -791,96 +682,40 @@ input, textarea, select {
   border-radius: var(--radius-md);
 }
 
-/* ---------- Theme Transition ---------- */
-.app,
-.app * {
-  transition-property: background-color, border-color, color, box-shadow;
-  transition-duration: var(--duration-normal);
-  transition-timing-function: var(--curve-easy-ease);
+/* ---------- Theme View Transition ---------- */
+html.theme-transitioning::view-transition-old(root),
+html.theme-transitioning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
-/* Opt out of theme transition for animations/transforms */
-.cert-node,
-.cert-node *,
-.progress-ring *,
-.path-map__connection-line,
-.path-map__progress-fill,
-.dashboard__hero-line {
-  transition-property: none;
+html.theme-transitioning::view-transition-old(root) {
+  z-index: 1;
 }
 
-/* ─── React Flow Canvas Overrides ─────────────────────────────────────── */
-.react-flow__controls {
-  background: var(--colorNeutralBackground1) !important;
-  border: 1px solid var(--colorNeutralStroke1) !important;
-  border-radius: var(--radius-md) !important;
-  box-shadow: var(--shadow-8) !important;
-  overflow: hidden !important;
-  padding: 0 !important;
+html.theme-transitioning::view-transition-new(root) {
+  z-index: 9999;
 }
 
-[data-theme="dark"] .react-flow__controls {
-  background: var(--colorNeutralBackground2) !important;
-  border-color: var(--colorNeutralStroke2) !important;
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-duration: 0ms !important;
 }
 
-.react-flow__controls-button {
-  width: 36px !important;
-  height: 36px !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background-color: var(--colorNeutralBackground1) !important;
-  border: none !important;
-  border-bottom: 1px solid var(--colorNeutralStroke2) !important;
-  color: var(--colorNeutralForeground2) !important;
-  cursor: pointer !important;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: background var(--duration-fast) var(--curve-easy-ease), color var(--duration-fast) var(--curve-easy-ease) !important;
-}
-
-[data-theme="dark"] .react-flow__controls-button {
-  background-color: var(--colorNeutralBackground2) !important;
-  color: var(--colorNeutralForeground2) !important;
-  border-bottom: 1px solid var(--colorNeutralStroke2) !important;
-}
-
-@media (pointer: coarse) {
-  .react-flow__controls-button {
-    width: 42px !important;
-    height: 42px !important;
+@media (min-width: 900px) {
+  :root,
+  [data-theme="light"] {
+    --header-height: 3rem;
   }
 }
 
-@media (max-width: 768px) {
-  .react-flow__controls {
-    bottom: max(var(--space-6), calc(var(--space-4) + var(--safe-area-bottom))) !important;
-    left: var(--space-4) !important;
+/* ---------- Reduced Motion Support ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-}
-
-.react-flow__controls-button:last-child {
-  border-bottom: none !important;
-}
-
-.react-flow__controls-button:hover {
-  background-color: var(--colorSubtleBackgroundHover) !important;
-  color: var(--colorNeutralForeground1) !important;
-}
-
-[data-theme="dark"] .react-flow__controls-button:hover {
-  background-color: var(--colorNeutralBackground2Hover) !important;
-  color: var(--colorNeutralForeground1) !important;
-}
-
-.react-flow__controls-button svg {
-  fill: currentColor !important;
-  color: inherit !important;
-  width: 16px !important;
-  height: 16px !important;
-  max-width: 16px !important;
-  max-height: 16px !important;
-  display: block !important;
 }

@@ -48,7 +48,7 @@ const useClasses = makeStyles({
     color: tokens.colorNeutralForeground2,
     fontWeight: tokens.fontWeightSemibold,
     fontSize: tokens.fontSizeBase300,
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, color, box-shadow',
     transitionDuration: 'var(--duration-fast)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     '@media (max-width: 768px)': {
@@ -93,7 +93,7 @@ const useClasses = makeStyles({
     cursor: 'pointer',
     touchAction: 'manipulation',
     WebkitTapHighlightColor: 'transparent',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, color, transform',
     transitionDuration: 'var(--duration-fast)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     padding: 0,
@@ -143,7 +143,7 @@ const useClasses = makeStyles({
     position: 'relative',
     overflow: 'hidden',
     boxShadow: tokens.shadow2,
-    transitionProperty: 'all',
+    transitionProperty: 'border-color, box-shadow',
     transitionDuration: 'var(--duration-normal)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     flex: 1,
@@ -226,7 +226,7 @@ const useClasses = makeStyles({
     width: '2px',
     height: '12px',
     background: 'linear-gradient(180deg, var(--colorNeutralStroke2) 0%, color-mix(in srgb, var(--cert-node-color) 40%, var(--colorNeutralStroke2)) 100%)',
-    transitionProperty: 'all',
+    transitionProperty: 'background, box-shadow',
     transitionDuration: 'var(--duration-normal)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
   },
@@ -246,7 +246,7 @@ const useClasses = makeStyles({
     border: '1px solid color-mix(in srgb, var(--cert-node-color) 30%, var(--colorNeutralStroke2))',
     borderRadius: tokens.borderRadiusMedium,
     boxShadow: `${tokens.shadow4}, 0 2px 8px color-mix(in srgb, var(--cert-node-color) 8%, transparent)`,
-    transitionProperty: 'all',
+    transitionProperty: 'transform, border-color, box-shadow',
     transitionDuration: 'var(--duration-fast)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     position: 'relative',
@@ -386,7 +386,7 @@ export const SortableCertItem = memo(({
     transform: CSS.Transform.toString(transform),
     transition,
     zIndex: isDragging ? 10 : 1,
-    opacity: isDragging ? 0.6 : 1,
+    opacity: isDragging ? 0.35 : 1,
   };
 
   const badgeUrl = getBadgeUrl(certInfo.level, certInfo.id);

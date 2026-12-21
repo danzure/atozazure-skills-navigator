@@ -116,7 +116,7 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground1,
     color: tokens.colorNeutralForeground1,
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, border-color, color, box-shadow',
     transitionDuration: tokens.durationNormal,
     transitionTimingFunction: tokens.curveEasyEase,
     outlineStyle: 'none',

@@ -12,3 +12,5 @@ export { default as SEO } from './SEO';
 export { default as SearchBar } from './SearchBar';
 export { default as CommandPalette } from './CommandPalette';
 export { default as Toast } from './Toast';
+export { default as RouteTransition } from './RouteTransition';
+export { default as SlideOverDrawer } from './SlideOverDrawer';

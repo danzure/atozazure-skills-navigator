@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { careerRoles } from '../../data/careerRoles';
@@ -6,12 +6,15 @@ import { certificationPaths, CERT_STATUS, CERT_LEVELS } from '../../data/certifi
 import { getAppliedSkillsForCert, APPLIED_SKILL_STATUS } from '../../data/appliedSkills';
 import { useProgressContext } from '../../context/ProgressContext';
 import { useToast } from '../../context/ToastContext';
+import { MOTION_CURVE, getScrollBehavior, prefersReducedMotion } from '../../theme/motion';
+import { getBadgeUrl } from '../../utils/helpers';
 import { IconMap as Icons } from '../common/IconMap';
+import Badge from '../common/Badge';
 import SEO from '../common/SEO';
 import { SortableCertItem } from './SortableCertItem';
 import { CareerPathCertCard } from './CareerPathCertCard';
 import AppliedSkillDetail from '../AppliedSkills/AppliedSkillDetail';
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { DndContext, DragOverlay, defaultDropAnimationSideEffects, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 
 const useClasses = makeStyles({
@@ -20,13 +23,6 @@ const useClasses = makeStyles({
     padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalXXL}`,
     maxWidth: '1500px',
     margin: '0 auto',
-    animationName: {
-      from: { opacity: 0, transform: 'translateY(8px)' },
-      to: { opacity: 1, transform: 'translateY(0)' },
-    },
-    animationDuration: 'var(--duration-normal)',
-    animationTimingFunction: 'var(--curve-easy-ease)',
-    animationFillMode: 'forwards',
     '@media (max-width: 768px)': {
       padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}`,
       paddingBottom: tokens.spacingVerticalXXXL,
@@ -68,7 +64,7 @@ const useClasses = makeStyles({
     borderRadius: tokens.borderRadiusLarge,
     padding: tokens.spacingVerticalXL,
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'transform, box-shadow, border-color, background-image',
     transitionDuration: 'var(--duration-normal)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     position: 'relative',
@@ -91,6 +87,21 @@ const useClasses = makeStyles({
     boxShadow: `0 0 0 1px var(--card-color), ${tokens.shadow8}, 0 0 16px color-mix(in srgb, var(--card-color) 25%, transparent)`,
     transform: 'translateY(-2px)',
     backgroundImage: 'linear-gradient(135deg, color-mix(in srgb, var(--card-color) 22%, transparent) 0%, transparent 100%)',
+  },
+  roleCardEnter: {
+    animationDuration: '220ms',
+    animationTimingFunction: MOTION_CURVE.decelerate,
+    animationFillMode: 'backwards',
+    animationName: {
+      from: {
+        opacity: 0,
+        transform: 'translateY(8px)',
+      },
+      to: {
+        opacity: 1,
+        transform: 'translateY(0)',
+      },
+    },
   },
   roleCardHeader: {
     display: 'flex',
@@ -138,6 +149,21 @@ const useClasses = makeStyles({
     position: 'relative',
     '@media (max-width: 768px)': {
       padding: tokens.spacingVerticalL,
+    },
+  },
+  pathReveal: {
+    animationDuration: '240ms',
+    animationTimingFunction: MOTION_CURVE.decelerate,
+    animationFillMode: 'backwards',
+    animationName: {
+      from: {
+        opacity: 0,
+        transform: 'translateY(10px)',
+      },
+      to: {
+        opacity: 1,
+        transform: 'translateY(0)',
+      },
     },
   },
   pathTitle: {
@@ -320,7 +346,7 @@ const useClasses = makeStyles({
     fontSize: tokens.fontSizeBase300,
     border: 'none',
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, opacity, transform',
     transitionDuration: 'var(--duration-fast)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     ':hover:not(:disabled)': {
@@ -351,7 +377,7 @@ const useClasses = makeStyles({
     fontSize: tokens.fontSizeBase300,
     border: `1px solid ${tokens.colorNeutralStroke1}`,
     cursor: 'pointer',
-    transitionProperty: 'all',
+    transitionProperty: 'background-color, opacity, transform',
     transitionDuration: 'var(--duration-fast)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     ':hover:not(:disabled)': {
@@ -443,6 +469,78 @@ const useClasses = makeStyles({
     display: 'flex',
     flexDirection: 'column',
   },
+  certItemEnter: {
+    animationDuration: '220ms',
+    animationTimingFunction: MOTION_CURVE.decelerate,
+    animationFillMode: 'backwards',
+    animationName: {
+      from: {
+        opacity: 0,
+        transform: 'translateY(8px)',
+      },
+      to: {
+        opacity: 1,
+        transform: 'translateY(0)',
+      },
+    },
+  },
+  dragOverlayCard: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+    border: '2px solid var(--drag-color, var(--colorBrandStroke1))',
+    borderRadius: tokens.borderRadiusLarge,
+    boxShadow: tokens.shadow28,
+    cursor: 'grabbing',
+    transform: 'scale(1.02)',
+    boxSizing: 'border-box',
+    maxWidth: '560px',
+  },
+  dragOverlayBadge: {
+    width: '36px',
+    height: '36px',
+    flexShrink: 0,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    '& img': {
+      width: '100%',
+      height: '100%',
+      objectFit: 'contain',
+    },
+  },
+  dragOverlayContent: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    flex: 1,
+    minWidth: 0,
+  },
+  dragOverlayCode: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightBold,
+    color: 'var(--drag-color, var(--colorBrandForeground1))',
+  },
+  dragOverlayTitle: {
+    fontSize: tokens.fontSizeBase300,
+    fontWeight: tokens.fontWeightSemibold,
+    color: tokens.colorNeutralForeground1,
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  },
+  dragOverlayHandle: {
+    color: tokens.colorNeutralForeground3,
+    display: 'flex',
+    alignItems: 'center',
+    flexShrink: 0,
+  },
   /* ─── Milestone Route Connector (Between Cert Cards) ────────────────────── */
   routeConnector: {
     display: 'flex',
@@ -458,7 +556,7 @@ const useClasses = makeStyles({
     width: '2px',
     height: '16px',
     background: 'linear-gradient(180deg, var(--colorNeutralStroke2) 0%, color-mix(in srgb, var(--step-accent-color) 45%, var(--colorNeutralStroke2)) 100%)',
-    transitionProperty: 'all',
+    transitionProperty: 'background, box-shadow',
     transitionDuration: 'var(--duration-normal)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
   },
@@ -478,7 +576,7 @@ const useClasses = makeStyles({
     border: '1px solid color-mix(in srgb, var(--step-accent-color) 30%, var(--colorNeutralStroke2))',
     borderRadius: tokens.borderRadiusMedium,
     boxShadow: `${tokens.shadow4}, 0 2px 8px color-mix(in srgb, var(--step-accent-color) 8%, transparent)`,
-    transitionProperty: 'all',
+    transitionProperty: 'transform, border-color, box-shadow',
     transitionDuration: 'var(--duration-fast)',
     transitionTimingFunction: 'var(--curve-easy-ease)',
     position: 'relative',
@@ -583,6 +681,21 @@ const CareerPathBuilder = () => {
 
   const [selectedSkillForDetail, setSelectedSkillForDetail] = useState(null);
   const [certToAdd, setCertToAdd] = useState('');
+  const [activeDragId, setActiveDragId] = useState(null);
+  const pathContainerRef = useRef(null);
+
+  const handleSelectRole = (roleId) => {
+    const isClosing = selectedRoleId === roleId;
+    setSelectedRoleId(isClosing ? null : roleId);
+    if (!isClosing) {
+      requestAnimationFrame(() => {
+        pathContainerRef.current?.scrollIntoView({
+          behavior: getScrollBehavior(),
+          block: 'nearest',
+        });
+      });
+    }
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -713,6 +826,7 @@ const CareerPathBuilder = () => {
   }, [selectedRole, getAppliedSkillStatus]);
 
   const handleDragEnd = (event) => {
+    setActiveDragId(null);
     const { active, over } = event;
     if (over && active.id !== over.id) {
       setCustomPlaylist((items) => {
@@ -722,6 +836,24 @@ const CareerPathBuilder = () => {
       });
     }
   };
+
+  const activeDragCert = activeDragId ? allCerts.get(activeDragId) : null;
+  const activeDragBadgeUrl = activeDragCert
+    ? getBadgeUrl(activeDragCert.level, activeDragCert.id)
+    : null;
+  const dropAnimation = prefersReducedMotion()
+    ? null
+    : {
+        duration: 220,
+        easing: MOTION_CURVE.standard,
+        sideEffects: defaultDropAnimationSideEffects({
+          styles: {
+            active: {
+              opacity: '0.35',
+            },
+          },
+        }),
+      };
 
   const handleAddCert = () => {
     if (certToAdd && !customPlaylist.includes(certToAdd)) {
@@ -814,16 +946,25 @@ const CareerPathBuilder = () => {
       </div>
 
       <div className={c.rolesGrid}>
-        {sortedRoles.map(role => {
+        {sortedRoles.map((role, idx) => {
           const isActive = selectedRole?.id === role.id;
           const RoleIcon = Icons[role.icon] || Icons.Briefcase;
           
           return (
             <div 
               key={role.id}
-              className={mergeClasses(c.roleCard, isActive && c.roleCardActive)}
-              style={{ '--card-color': role.color }}
-              onClick={() => setSelectedRoleId(isActive ? null : role.id)}
+              className={mergeClasses(c.roleCard, c.roleCardEnter, isActive && c.roleCardActive)}
+              style={{ '--card-color': role.color, animationDelay: `${Math.min(idx, 8) * 25}ms` }}
+              onClick={() => handleSelectRole(role.id)}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isActive}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleSelectRole(role.id);
+                }
+              }}
             >
               <div className={c.roleCardHeader}>
                 <div className={c.roleIcon}>
@@ -838,7 +979,11 @@ const CareerPathBuilder = () => {
       </div>
 
       {selectedRole && (
-        <div className={c.pathContainer}>
+        <div
+          key={selectedRole.id}
+          ref={pathContainerRef}
+          className={mergeClasses(c.pathContainer, c.pathReveal)}
+        >
           {selectedRole.id === 'custom-playlist' ? (
             <h2 className={c.pathTitle}>Your Custom Career</h2>
           ) : (
@@ -952,6 +1097,8 @@ const CareerPathBuilder = () => {
               <DndContext 
                 sensors={sensors}
                 collisionDetection={closestCenter}
+                onDragStart={({ active }) => setActiveDragId(active.id)}
+                onDragCancel={() => setActiveDragId(null)}
                 onDragEnd={handleDragEnd}
               >
                 <SortableContext 
@@ -973,20 +1120,16 @@ const CareerPathBuilder = () => {
                     const certInfo = allCerts.get(certId);
                     if (!certInfo) return null;
                     const status = getStatus(certId);
-                    let nodeClass = '';
                     let StatusIcon = Icons.Circle;
                     let statusText;
 
                     if (status === CERT_STATUS.COMPLETED) {
-                      nodeClass = 'cpb-timeline-node--completed';
                       StatusIcon = Icons.CheckCircle2;
                       statusText = 'Completed';
                     } else if (status === CERT_STATUS.NEEDS_RENEWAL) {
-                      nodeClass = 'cpb-timeline-node--needs-renewal';
                       StatusIcon = Icons.AlertTriangle;
                       statusText = 'Needs Renewal';
                     } else if (status === CERT_STATUS.IN_PROGRESS) {
-                      nodeClass = 'cpb-timeline-node--in-progress';
                       StatusIcon = Icons.Clock;
                       statusText = 'In Progress';
                     } else {
@@ -1003,7 +1146,6 @@ const CareerPathBuilder = () => {
                         certInfo={certInfo}
                         status={status}
                         statusText={statusText}
-                        nodeClass={nodeClass}
                         StatusIcon={StatusIcon}
                         onNavigate={navigate}
                         onRemove={handleRemoveCert}
@@ -1014,6 +1156,34 @@ const CareerPathBuilder = () => {
                     );
                   })}
                 </SortableContext>
+                <DragOverlay dropAnimation={dropAnimation}>
+                  {activeDragCert ? (
+                    <div
+                      className={c.dragOverlayCard}
+                      style={{ '--drag-color': activeDragCert.pathColor || 'var(--colorBrandForeground1)' }}
+                    >
+                      <div className={c.dragOverlayHandle}>
+                        <Icons.GripVertical size={16} />
+                      </div>
+                      <div className={c.dragOverlayBadge}>
+                        {activeDragBadgeUrl ? (
+                          <img src={activeDragBadgeUrl} alt={`${activeDragCert.examCode} badge`} />
+                        ) : (
+                          <Icons.Award size={20} />
+                        )}
+                      </div>
+                      <div className={c.dragOverlayContent}>
+                        <div className={c.dragOverlayCode}>
+                          <span>{activeDragCert.examCode}</span>
+                          <Badge variant={activeDragCert.level.toLowerCase()} small>
+                            {activeDragCert.level}
+                          </Badge>
+                        </div>
+                        <div className={c.dragOverlayTitle}>{activeDragCert.name}</div>
+                      </div>
+                    </div>
+                  ) : null}
+                </DragOverlay>
               </DndContext>
             ) : (
               <div className={c.certList}>
@@ -1027,7 +1197,11 @@ const CareerPathBuilder = () => {
                   const isPassed = status === CERT_STATUS.COMPLETED;
 
                   return (
-                    <div key={certId} className={c.certListItem}>
+                    <div
+                      key={certId}
+                      className={mergeClasses(c.certListItem, c.certItemEnter)}
+                      style={{ animationDelay: `${Math.min(idx, 6) * 35}ms` }}
+                    >
                       <CareerPathCertCard 
                         certInfo={certInfo} 
                         roleTitle={selectedRole.title}
@@ -1076,18 +1250,16 @@ const CareerPathBuilder = () => {
         </div>
       )}
 
-      {selectedSkillForDetail && (
-        <AppliedSkillDetail
-          skill={selectedSkillForDetail}
-          status={getAppliedSkillStatus(selectedSkillForDetail.id)}
-          onClose={() => setSelectedSkillForDetail(null)}
-          onSetStatus={(skillId, newStatus) => {
-            setAppliedSkillStatus(skillId, newStatus);
-            const statusLabel = newStatus === APPLIED_SKILL_STATUS.COMPLETED ? 'Earned' : newStatus === APPLIED_SKILL_STATUS.IN_PROGRESS ? 'In Progress' : 'Not Started';
-            addToast(`Marked '${selectedSkillForDetail.title}' as ${statusLabel}`, newStatus === APPLIED_SKILL_STATUS.COMPLETED ? 'success' : 'info');
-          }}
-        />
-      )}
+      <AppliedSkillDetail
+        skill={selectedSkillForDetail}
+        status={selectedSkillForDetail ? getAppliedSkillStatus(selectedSkillForDetail.id) : APPLIED_SKILL_STATUS.NOT_STARTED}
+        onClose={() => setSelectedSkillForDetail(null)}
+        onSetStatus={(skillId, newStatus) => {
+          setAppliedSkillStatus(skillId, newStatus);
+          const statusLabel = newStatus === APPLIED_SKILL_STATUS.COMPLETED ? 'Earned' : newStatus === APPLIED_SKILL_STATUS.IN_PROGRESS ? 'In Progress' : 'Not Started';
+          addToast(`Marked '${selectedSkillForDetail?.title || 'Applied Skill'}' as ${statusLabel}`, newStatus === APPLIED_SKILL_STATUS.COMPLETED ? 'success' : 'info');
+        }}
+      />
     </div>
   );
 };
